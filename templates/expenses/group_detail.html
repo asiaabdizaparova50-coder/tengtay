@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ group.name }}{% endblock %}
+{% block content %}
+
+<!-- Цветная шапка группы -->
+<div class="group-header" style="background:{{ group.color }};">
+  <span class="emoji">{{ group.emoji }}</span>
+  <div class="grow">
+    <h1>{{ group.name }}</h1>
+    <div class="caption" style="color:rgba(255,255,255,.85);">{{ group.members_count }} {% trans "участников" %} · {{ group.currency }}</div>
+  </div>
+</div>
+
+<div class="flex gap-8 mb-16 wrap">
+  <button class="btn btn-secondary" onclick="openSheet('invite-sheet')"><i class="bi bi-person-plus"></i> {% trans "Пригласить" %}</button>
+  <a href="{% url 'expenses:settle' group.id %}" class="btn btn-primary"><i class="bi bi-cash-coin"></i> {% trans "Рассчитаться" %}</a>
+  {% if is_owner %}
+    <form method="post" action="{% url 'expenses:group_archive' group.id %}">{% csrf_token %}
+      <button type="submit" class="btn btn-ghost"><i class="bi bi-archive"></i> {% if group.is_archived %}{% trans "Разархивировать" %}{% else %}{% trans "В архив" %}{% endif %}</button>
+    </form>
+  {% endif %}
+  <form method="post" action="{% url 'expenses:group_leave' group.id %}" onsubmit="return confirm('{% trans "Выйти из группы?" %}')">{% csrf_token %}
+    <button type="submit" class="btn btn-ghost"><i class="bi bi-box-arrow-left"></i> {% trans "Выйти" %}</button>
+  </form>
+</div>
+
+<!-- Вкладки -->
+<div class="tabs mb-16">
+  <a href="?tab=overview" class="{% if tab == 'overview' %}active{% endif %}">{% trans "Обзор" %}</a>
+  <a href="?tab=expenses" class="{% if tab == 'expenses' %}active{% endif %}">{% trans "Расходы" %}</a>
+  <a href="?tab=balance" class="{% if tab == 'balance' %}active{% endif %}">{% trans "Баланс" %}</a>
+  <a href="?tab=history" class="{% if tab == 'history' %}active{% endif %}">{% trans "История" %}</a>
+</div>
+
+{% if tab == 'overview' %}
+  <div class="card mb-16">
+    <h2 class="section-title">{% trans "Мой баланс" %}</h2>
+    {% if my_balance > 0 %}
+      <div class="amount amount-lg amount-credit tabular">+{{ my_balance }} {{ group.currency }}</div>
+      <div class="caption">{% trans "Вам должны" %}</div>
+    {% elif my_balance < 0 %}
+      <div class="amount amount-lg amount-debt tabular">−{{ my_balance }} {{ group.currency }}</div>
+      <div class="caption">{% trans "Вы должны" %}</div>
+    {% else %}
+      <div class="amount amount-lg amount-zero">{% trans "Всё поровну 🎉" %}</div>
+    {% endif %}
+  </div>
+
+  <div class="card mb-16">
+    <div class="flex-between">
+      <h2 class="section-title">{% trans "Участники" %}</h2>
+      <span class="caption">{{ members|length }} {% trans "участников" %}</span>
+    </div>
+    {% for member in members %}
+      <div class="list-row">
+        {% include "partials/avatar.html" with profile=member.user.profile name=member.user.first_name|default:member.user.username size="avatar-sm" only %}
+        <div class="grow">
+          <strong>{{ member.user.first_name|default:member.user.username }}</strong>
+          {% if member.user_id == group.owner_id %}<div class="caption">{% trans "Владелец" %}</div>{% endif %}
+        </div>
+        {% if is_owner and member.user_id != group.owner_id %}
+          <form method="post" action="{% url 'expenses:member_remove' group.id member.user_id %}" onsubmit="return confirm('{% trans "Удалить участника из группы?" %}')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-ghost" aria-label="{% trans 'Удалить участника' %}"><i class="bi bi-person-dash"></i></button>
+          </form>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="card">
+    <h2 class="section-title">{% trans "Расходы по категориям" %}</h2>
+    {% if category_stats %}
+      <div class="category-chart">
+        <canvas id="catChart" role="img" aria-label="{% trans 'Расходы по категориям' %}"></canvas>
+        <div class="category-chart-total">
+          <span class="caption">{% trans "Всего" %}</span>
+          <strong>{{ chart_total|floatformat:2 }} {{ group.currency }}</strong>
+        </div>
+      </div>
+      <div class="category-legend">
+        {% for item in category_stats %}
+          <div class="category-legend-row">
+            <span class="category-swatch category-swatch-{{ forloop.counter0 }}"></span>
+            <span class="category-name">{{ item.emoji }} {{ item.name }}</span>
+            <strong class="tabular">{{ item.amount|floatformat:2 }} {{ group.currency }}</strong>
+            <span class="category-percent">{{ item.percentage }}%</span>
+          </div>
+          <div class="category-progress"><span class="category-progress-{{ forloop.counter0 }}" style="width:{{ item.percentage }}%"></span></div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty"><div class="icon">🧾</div>{% trans "Азырынча чыгым жок" %}</div>
+    {% endif %}
+  </div>
+
+{% elif tab == 'expenses' %}
+  <a href="{% url 'expenses:expense_add' group.id %}" class="btn btn-primary btn-block mb-16"><i class="bi bi-plus-lg"></i> {% trans "Добавить расход" %}</a>
+  <div class="card">
+    {% for e in page %}
+      <div class="list-row">
+        {% include "partials/avatar.html" with profile=e.paid_by.profile name=e.paid_by.first_name|default:e.paid_by.username size="avatar-sm" only %}
+        <div class="grow">
+          <div class="ellipsis">{{ e.title }}</div>
+          <div class="caption">{{ e.category_emoji }} {{ e.get_category_display }} · {{ e.paid_by.first_name|default:e.paid_by.username }}</div>
+        </div>
+        <span class="amount tabular">{{ e.amount }} {{ group.currency }}</span>
+        {% if e.paid_by_id == user.id or is_owner %}
+          <a href="{% url 'expenses:expense_edit' e.id %}" class="btn btn-ghost" aria-label="{% trans 'Изменить' %}"><i class="bi bi-pencil"></i></a>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty"><div class="icon">🧾</div>{% trans "Азырынча чыгым жок" %}</div>
+    {% endfor %}
+  </div>
+  {% if page.has_other_pages %}
+    <div class="flex-center gap-8 mt-16">
+      {% if page.has_previous %}<a href="?tab=expenses&page={{ page.previous_page_number }}" class="btn btn-secondary">←</a>{% endif %}
+      <span class="caption">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a href="?tab=expenses&page={{ page.next_page_number }}" class="btn btn-secondary">→</a>{% endif %}
+    </div>
+  {% endif %}
+
+{% elif tab == 'balance' %}
+  <div class="card">
+    {% for u, bal in balances.items %}
+      <div class="list-row">
+        {% include "partials/avatar.html" with profile=u.profile name=u.first_name|default:u.username size="avatar-sm" only %}
+        <div class="grow">
+          <div>{{ u.first_name|default:u.username }}</div>
+          <div class="balance-bar">
+            {% if bal > 0 %}<span style="width:100%; background:var(--credit);"></span>
+            {% elif bal < 0 %}<span style="width:100%; background:var(--debt);"></span>{% endif %}
+          </div>
+        </div>
+        {% if bal > 0 %}<span class="amount amount-credit tabular">+{{ bal }}</span>
+        {% elif bal < 0 %}<span class="amount amount-debt tabular">−{{ bal }}</span>
+        {% else %}<span class="amount amount-zero">0</span>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+{% elif tab == 'history' %}
+  <div class="card">
+    {% for a in activities %}
+      <div class="list-row">
+        <i class="bi bi-clock-history muted"></i>
+        <div class="grow">
+          <div>{{ a.user.first_name|default:a.user.username }} — {{ a.action }}</div>
+          <div class="caption">{{ a.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty">{% trans "История пуста" %}</div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<!-- Bottom sheet приглашения -->
+<div class="sheet-backdrop" id="invite-sheet">
+  <div class="sheet">
+    <h2 class="section-title">{% trans "Пригласить в группу" %}</h2>
+    <p class="muted">{% trans "Отправьте ссылку другу" %}</p>
+    <div class="field">
+      <input type="text" readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'expenses:join_group' group.invite_code %}" id="invite-link">
+    </div>
+    <button class="btn btn-secondary btn-block mb-8" onclick="copyText(document.getElementById('invite-link').value)"><i class="bi bi-clipboard"></i> {% trans "Копировать ссылку" %}</button>
+    <a class="btn btn-primary btn-block mb-8" target="_blank"
+       href="https://wa.me/?text={{ group.name|urlencode }}%20—%20{% trans 'присоединяйтесь' %}%20{{ request.scheme }}://{{ request.get_host }}{% url 'expenses:join_group' group.invite_code %}">
+      <i class="bi bi-whatsapp"></i> WhatsApp
+    </a>
+    <a class="btn btn-secondary btn-block mb-8" target="_blank"
+       href="https://t.me/share/url?url={{ request.scheme }}://{{ request.get_host }}{% url 'expenses:join_group' group.invite_code %}&text={{ group.name|urlencode }}">
+      <i class="bi bi-telegram"></i> Telegram
+    </a>
+    {% if is_owner %}
+      <form method="post" action="{% url 'expenses:invite_reset' group.id %}">{% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-block">{% trans "Сбросить ссылку" %}</button>
+      </form>
+    {% endif %}
+    <button class="btn btn-ghost btn-block" onclick="closeSheet('invite-sheet')">{% trans "Закрыть" %}</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if tab == 'overview' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById('catChart');
+  if (ctx && window.Chart) {
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: {{ chart_labels|safe }},
+        datasets: [{
+          data: {{ chart_data|safe }},
+          backgroundColor: ['#4F46E5','#F59E0B','#10B981','#EF4444','#0EA5E9','#8B5CF6','#EC4899'],
+          borderColor: getComputedStyle(document.documentElement).getPropertyValue('--surface').trim(),
+          borderWidth: 4,
+          hoverOffset: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '72%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                const values = context.dataset.data;
+                const total = values.reduce((sum, value) => sum + value, 0);
+                const percentage = total ? (context.parsed / total * 100).toFixed(1) : 0;
+                return ` ${context.label}: ${context.parsed.toFixed(2)} {{ group.currency }} (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}500{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="code">500</div>
+  <h1 class="page-title">{% trans "Ошибка сервера" %}</h1>
+  <p class="muted">{% trans "Что-то пошло не так. Попробуйте позже." %}</p>
+  <a href="{% url 'expenses:home' %}" class="btn btn-primary mt-16">{% trans "На главную" %}</a>
+</div>
+{% endblock %}

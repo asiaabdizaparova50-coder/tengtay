@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Профиль" %}{% endblock %}
+{% block content %}
+<div class="text-center mb-16">
+  {% include "partials/avatar.html" with profile=profile name=user.first_name|default:user.username size="avatar-lg" only %}
+  <h1 class="page-title mt-8">{{ user.first_name|default:user.username }}</h1>
+  <p class="muted">@{{ user.username }}</p>
+</div>
+
+<div class="card mb-16">
+  <div class="list-row">
+    <i class="bi bi-telephone"></i>
+    <span class="grow">{% trans "Телефон" %}</span>
+    <span class="muted">{{ profile.phone|default:"—" }}</span>
+  </div>
+  <div class="list-row">
+    <i class="bi bi-credit-card"></i>
+    <span class="grow">{% trans "Реквизиты" %}</span>
+    <span class="muted ellipsis" style="max-width:180px;">{{ profile.payment_info|default:"—" }}</span>
+  </div>
+  <div class="list-row">
+    <i class="bi bi-translate"></i>
+    <span class="grow">{% trans "Язык" %}</span>
+    <span class="badge badge-info">{{ profile.get_language_display }}</span>
+  </div>
+  <div class="list-row">
+    <i class="bi bi-currency-exchange"></i>
+    <span class="grow">{% trans "Валюта отображения" %}</span>
+    <span class="badge badge-info">{{ profile.preferred_currency }}</span>
+  </div>
+</div>
+
+<a href="{% url 'accounts:profile_edit' %}" class="btn btn-primary btn-block mb-16"><i class="bi bi-pencil"></i> {% trans "Редактировать профиль" %}</a>
+
+<div class="card">
+  <h2 class="section-title">{% trans "Безопасность" %}</h2>
+  <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}
+    <button type="submit" class="btn btn-secondary btn-block mb-8"><i class="bi bi-box-arrow-right"></i> {% trans "Выйти" %}</button>
+  </form>
+  <form method="post" action="{% url 'accounts:profile_delete' %}" onsubmit="return confirm('{% trans "Удалить аккаунт? История сохранится." %}')">{% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-block"><i class="bi bi-trash"></i> {% trans "Удалить аккаунт" %}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% load i18n %}
+<div class="flex gap-8">
+  <form method="post" action="{% url 'expenses:set_language' 'ky' %}" class="segmented">{% csrf_token %}
+    <button type="submit" class="{% if LANGUAGE_CODE == 'ky' %}active{% endif %}">ky</button>
+  </form>
+  <form method="post" action="{% url 'expenses:set_language' 'ru' %}" class="segmented">{% csrf_token %}
+    <button type="submit" class="{% if LANGUAGE_CODE == 'ru' %}active{% endif %}">ru</button>
+  </form>
+  <form method="post" action="{% url 'expenses:set_language' 'en' %}" class="segmented">{% csrf_token %}
+    <button type="submit" class="{% if LANGUAGE_CODE == 'en' %}active{% endif %}">en</button>
+  </form>
+</div>

@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if profile and profile.avatar_image %}
+<img class="avatar {{ size|default:'' }}" src="{{ profile.avatar_image.url }}" alt="{{ name }}" title="{{ name }}" style="object-fit:cover;">
+{% elif profile %}
+<span class="avatar {{ size|default:'' }}" style="background:{{ profile.avatar_color|default:'#4F46E5' }}" title="{{ name }}">{{ profile.initial }}</span>
+{% else %}
+<span class="avatar {{ size|default:'' }}" style="background:{{ color|default:'#4F46E5' }}" title="{{ name }}">{{ name|slice:":1"|upper }}</span>
+{% endif %}

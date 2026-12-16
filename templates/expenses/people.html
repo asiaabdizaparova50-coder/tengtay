@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Люди" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">{% trans "Люди" %}</h1>
+<div class="grid grid-cards">
+  {% for p in people %}
+    <div class="card">
+      <div class="flex-center gap-8">
+        {% include "partials/avatar.html" with profile=p.user.profile name=p.user.first_name|default:p.user.username only %}
+        <div class="grow"><strong>{{ p.user.first_name|default:p.user.username }}</strong></div>
+      </div>
+      <div class="mt-8">
+        {% for item in p.groups %}
+          <div class="list-row">
+            <span class="grow caption">{{ item.group.name }} ({{ item.group.currency }})</span>
+            {% if item.balance > 0 %}<span class="amount amount-credit tabular">+{{ item.balance }}</span>
+            {% elif item.balance < 0 %}<span class="amount amount-debt tabular">−{{ item.balance }}</span>
+            {% else %}<span class="amount amount-zero">0</span>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% empty %}
+    <div class="empty"><div class="icon">👤</div>{% trans "Пока никого нет" %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

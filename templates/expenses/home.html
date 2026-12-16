@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Главная" %}{% endblock %}
+{% block content %}
+
+{% if onboarding %}
+  <!-- Онбординг для нового пользователя -->
+  <div class="card mb-16 text-center">
+    <div style="font-size:56px;">👋</div>
+    <h1 class="page-title">{% trans "Добро пожаловать в Тең-Тай!" %}</h1>
+    <p class="muted">{% trans "Три шага, чтобы начать" %}</p>
+  </div>
+  <div class="grid grid-cards">
+    <div class="card">
+      <div style="font-size:32px;">👥</div>
+      <h3 class="section-title">1. {% trans "Создайте группу" %}</h3>
+      <p class="muted">{% trans "Например, «Жатакана 305» — для общих расходов." %}</p>
+    </div>
+    <div class="card">
+      <div style="font-size:32px;">🔗</div>
+      <h3 class="section-title">2. {% trans "Пригласите друзей" %}</h3>
+      <p class="muted">{% trans "Отправьте ссылку через WhatsApp или Telegram." %}</p>
+    </div>
+    <div class="card">
+      <div style="font-size:32px;">🧾</div>
+      <h3 class="section-title">3. {% trans "Добавляйте расходы" %}</h3>
+      <p class="muted">{% trans "Сайт сам посчитает, кто кому сколько должен." %}</p>
+    </div>
+  </div>
+  <a href="{% url 'expenses:group_create' %}" class="btn btn-primary btn-block mt-16"><i class="bi bi-plus-lg"></i> {% trans "Создать первую группу" %}</a>
+{% else %}
+
+  <section class="welcome-banner" aria-labelledby="welcome-title">
+    <div class="welcome-art" aria-hidden="true">
+      <svg viewBox="0 0 160 140" role="presentation">
+        <defs>
+          <linearGradient id="welcome-gradient" x1="0" x2="1" y1="0" y2="1">
+            <stop offset="0" stop-color="#A5B4FC"/>
+            <stop offset="1" stop-color="#C4B5FD"/>
+          </linearGradient>
+        </defs>
+        <circle cx="80" cy="70" r="64" fill="url(#welcome-gradient)" opacity=".55"/>
+        <path d="M33 118c2-23 16-36 35-36s32 13 34 36" fill="#4F46E5"/>
+        <circle cx="68" cy="58" r="19" fill="#F2C6A0"/>
+        <path d="M48 58c0-17 8-27 21-27 14 0 23 10 23 25-8-2-15-7-19-13-6 8-14 13-25 15z" fill="#26324B"/>
+        <path d="M82 118c2-17 12-27 27-27s25 10 27 27" fill="#10B981"/>
+        <circle cx="109" cy="71" r="15" fill="#E8B58D"/>
+        <path d="M94 69c0-14 7-22 16-22 11 0 17 8 17 21-9-1-16-5-21-11-3 6-7 10-12 12z" fill="#7C3AED"/>
+        <path d="m31 53 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#F59E0B"/>
+        <path d="m132 34 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#F59E0B"/>
+      </svg>
+    </div>
+    <div class="welcome-copy">
+      <h1 class="page-title" id="welcome-title">{% trans "Салам" %}, {{ user.first_name|default:user.username }} 👋</h1>
+      <p>{% trans "Эсеп тең, достук бекем!" %}</p>
+    </div>
+  </section>
+
+  <!-- Две карточки баланса -->
+  <div class="grid grid-2 mt-16">
+    <div class="card" style="background:var(--credit-50);">
+      <div class="caption">{% trans "Мне должны" %}</div>
+      <div class="amount amount-lg amount-credit tabular">+{{ summary.owed_to_me }} {{ user.profile.preferred_currency }}</div>
+    </div>
+    <div class="card" style="background:var(--debt-50);">
+      <div class="caption">{% trans "Я должен" %}</div>
+      <div class="amount amount-lg amount-debt tabular">−{{ summary.i_owe }} {{ user.profile.preferred_currency }}</div>
+    </div>
+  </div>
+
+  <!-- Горизонтальная лента групп -->
+  <div class="flex-between mt-24">
+    <h2 class="section-title" style="margin:0;">{% trans "Мои группы" %}</h2>
+    <a href="{% url 'expenses:group_list' %}" class="caption">{% trans "Все" %} →</a>
+  </div>
+  <div class="hscroll mt-8">
+    {% for g in groups %}
+      <a href="{% url 'expenses:group_detail' g.id %}" class="card" style="text-decoration:none; color:inherit;">
+        <div class="flex-center gap-8">
+          <span class="avatar" style="background:{{ g.color }}">{{ g.emoji }}</span>
+          <div class="grow ellipsis"><strong>{{ g.name }}</strong></div>
+        </div>
+        <div class="caption mt-8">{{ g.members_count }} {% trans "участников" %} · {{ g.expenses_count }} {% trans "расходов" %}</div>
+      </a>
+    {% empty %}
+      <div class="card"><span class="muted">{% trans "Пока нет групп" %}</span></div>
+    {% endfor %}
+  </div>
+
+  <!-- Последние расходы -->
+  <h2 class="section-title">{% trans "Последние расходы" %}</h2>
+  <div class="card">
+    {% for e in recent_expenses %}
+      <div class="list-row">
+        {% include "partials/avatar.html" with profile=e.paid_by.profile name=e.paid_by.first_name|default:e.paid_by.username size="avatar-sm" only %}
+        <div class="grow">
+          <div class="ellipsis">{{ e.title }}</div>
+          <div class="caption">{{ e.category_emoji }} {{ e.get_category_display }} · {{ e.group.name }}</div>
+        </div>
+        <span class="amount tabular">{{ e.amount }} {{ e.group.currency }}</span>
+      </div>
+    {% empty %}
+      <div class="empty"><div class="icon">🧾</div>{% trans "Азырынча чыгым жок" %}<br><a href="{% url 'expenses:group_list' %}" class="btn btn-secondary mt-16">{% trans "Добавить расход" %}</a></div>
+    {% endfor %}
+  </div>
+
+  <!-- Последние действия -->
+  <h2 class="section-title">{% trans "Последние действия" %}</h2>
+  <div class="card">
+    {% for a in recent_actions %}
+      <div class="list-row">
+        <i class="bi bi-activity muted"></i>
+        <div class="grow">
+          <div>{{ a.user.first_name|default:a.user.username }} — {{ a.action }}</div>
+          <div class="caption">{{ a.group.name }} · {{ a.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty">{% trans "Действий пока нет" %}</div>
+    {% endfor %}
+  </div>
+
+{% endif %}
+{% endblock %}

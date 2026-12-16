@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}403{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="code">403</div>
+  <h1 class="page-title">{% trans "Доступ запрещён" %}</h1>
+  <p class="muted">{% trans "У вас нет доступа к этой странице." %}</p>
+  <a href="{% url 'expenses:home' %}" class="btn btn-primary mt-16">{% trans "На главную" %}</a>
+</div>
+{% endblock %}

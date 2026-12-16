@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Кто самый...?" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">🏆 {% trans "Кто самый...?" %}</h1>
+<p class="muted mb-16">{% trans "Каждый участник голосует один раз за раунд. За себя голосовать нельзя." %}</p>
+<div class="card">
+  <div class="flex-between mb-16"><span class="badge badge-info">{% trans "Раунд" %} {{ round }} / 10</span></div>
+  <h2 class="section-title" id="q-text">{% if question %}{{ question }}{% else %}{% trans "Нет вопросов" %}{% endif %}</h2>
+  <div id="members" class="chips">
+    {% for member in group.members.all %}
+      {% if member.user_id != request.user.id %}
+        <button class="chip vote-option" data-target="{{ member.user_id }}" {% if voted %}disabled{% endif %}>
+          {% include "partials/avatar.html" with profile=member.user.profile name=member.user.first_name|default:member.user.username %}
+          {{ member.user.first_name|default:member.user.username }}
+        </button>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div id="vote-status" class="mt-16">{% if voted %}{% trans "Ваш голос учтён. Ожидаем остальных участников." %}{% endif %}</div>
+  <div id="vote-results" class="mt-16"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if question %}
+<script>
+  const csrfToken = '{{ csrf_token }}';
+  const sessionId = {{ session.id }};
+  const roundNumber = {{ round }};
+  document.querySelectorAll('.vote-option').forEach(button => button.addEventListener('click', async () => {
+    document.querySelectorAll('.vote-option').forEach(option => option.disabled = true);
+    const response = await fetch('', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({round: roundNumber, target_id: button.dataset.target, session_id: sessionId})
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      document.getElementById('vote-status').textContent = data.error || '';
+      return;
+    }
+    document.getElementById('vote-status').textContent = data.complete
+      ? '{% trans "Раунд завершён" %}' : '{% trans "Ваш голос учтён. Ожидаем остальных участников." %}';
+    if (data.complete) {
+      const results = document.getElementById('vote-results');
+      results.innerHTML = '';
+      data.results.forEach(result => {
+        const row = document.createElement('div');
+        row.className = 'list-row';
+        row.textContent = (result.voted_for__first_name || result.voted_for__username) + ' · ' + result.votes + ' 🗳️' + (result.winner ? ' 🏆' : '');
+        results.appendChild(row);
+      });
+      if (data.finished) document.getElementById('q-text').textContent = '{% trans "Игра завершена!" %}';
+      else setTimeout(() => location.reload(), 1800);
+    }
+  }));
+</script>
+<script>
+  setInterval(async () => {
+    const response = await fetch('{{ poll_url }}');
+    const data = await response.json();
+    if (data.status === 'finished') {
+      document.getElementById('q-text').textContent = '{% trans "Игра завершена!" %}';
+      document.querySelectorAll('.vote-option').forEach(button => button.disabled = true);
+      if (data.results) {
+        const results = document.getElementById('vote-results');
+        results.innerHTML = '';
+        data.results.forEach(result => {
+          const row = document.createElement('div');
+          row.className = 'list-row';
+          row.textContent = (result.name || result.username) + ' · ' + result.votes + ' 🗳️' + (result.winner ? ' 🏆' : '');
+          results.appendChild(row);
+        });
+      }
+    } else if (data.round !== roundNumber) location.reload();
+  }, 3000);
+</script>
+{% endif %}
+{% endblock %}

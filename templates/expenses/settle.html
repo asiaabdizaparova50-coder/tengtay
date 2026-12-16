@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Расчёты" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">{% trans "Кто кому должен?" %}</h1>
+
+<div class="card mb-16" style="background:var(--primary-50);">
+  <div class="caption">{% trans "Минимум платежей для расчёта" %}</div>
+  {% for t in transfers %}
+    <div class="list-row">
+      {% include "partials/avatar.html" with profile=t.from.profile name=t.from.first_name|default:t.from.username size="avatar-sm" only %}
+      <div class="grow">
+        <strong>{{ t.from.first_name|default:t.from.username }}</strong> → <strong>{{ t.to.first_name|default:t.to.username }}</strong>
+      </div>
+      <span class="amount tabular">{{ t.amount }} {{ group.currency }}</span>
+    </div>
+  {% empty %}
+    <div class="empty">{% trans "Всё поровну 🎉" %}</div>
+  {% endfor %}
+</div>
+
+<!-- Мои действия -->
+{% if my_balance < 0 %}
+  <div class="card mb-16">
+    <h2 class="section-title">{% trans "Я оплатил" %}</h2>
+    <form method="post" action="{% url 'expenses:payment_add' group.id %}">
+      {% csrf_token %}
+      <div class="field">
+        <label>{% trans "Кому" %}</label>
+        <select name="to_user" required>
+          {% for t in transfers %}{% if t.from.id == user.id %}<option value="{{ t.to.id }}">{{ t.to.first_name|default:t.to.username }} — {{ t.amount }} {{ group.currency }}</option>{% endif %}{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>{% trans "Сумма" %}</label>
+        <input type="text" name="amount" inputmode="decimal" required>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">{% trans "Я оплатил" %}</button>
+    </form>
+  </div>
+{% endif %}
+
+<!-- Платежи на подтверждение -->
+<div class="card mb-16">
+  <h2 class="section-title">{% trans "Платежи" %}</h2>
+  {% for p in payments %}
+    <div class="list-row">
+      <div class="grow">
+        <div>{{ p.from_user.first_name|default:p.from_user.username }} → {{ p.to_user.first_name|default:p.to_user.username }}</div>
+        <div class="caption">{{ p.amount }} {{ group.currency }} · {{ p.created_at|date:"d.m.Y H:i" }}</div>
+      </div>
+      <span class="badge badge-{{ p.status }}">{{ p.get_status_display }}</span>
+      {% if p.to_user_id == user.id and p.status == 'pending' %}
+        <form method="post" action="{% url 'expenses:payment_confirm' p.id %}">{% csrf_token %}<button class="btn btn-primary" style="min-height:36px; padding:0 12px;">{% trans "Получено" %}</button></form>
+        <form method="post" action="{% url 'expenses:payment_reject' p.id %}">{% csrf_token %}<button class="btn btn-danger" style="min-height:36px; padding:0 12px;">{% trans "Отклонить" %}</button></form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="empty">{% trans "Платежей пока нет" %}</div>
+  {% endfor %}
+</div>
+
+<!-- Реквизиты -->
+<div class="card">
+  <h2 class="section-title">{% trans "Реквизиты для перевода" %}</h2>
+  {% for m in group.members.all %}
+    {% if m.user.profile.payment_info %}
+      <div class="list-row">
+        {% include "partials/avatar.html" with profile=m.user.profile name=m.user.first_name|default:m.user.username size="avatar-sm" only %}
+        <div class="grow">
+          <div>{{ m.user.first_name|default:m.user.username }}</div>
+          <div class="caption">{{ m.user.profile.payment_info }}</div>
+        </div>
+        <button class="btn btn-ghost" onclick="copyText('{{ m.user.profile.payment_info|escapejs }}')" aria-label="{% trans 'Копировать' %}"><i class="bi bi-clipboard"></i></button>
+      </div>
+    {% endif %}
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,788 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: tengtay\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+
+msgid "Главная"
+msgstr "Home"
+
+msgid "Группы"
+msgstr "Groups"
+
+msgid "Игры"
+msgstr "Games"
+
+msgid "Профиль"
+msgstr "Profile"
+
+msgid "Люди"
+msgstr "People"
+
+msgid "Вход"
+msgstr "Sign in"
+
+msgid "Регистрация"
+msgstr "Sign up"
+
+msgid "Войти"
+msgstr "Sign in"
+
+msgid "Выйти"
+msgstr "Sign out"
+
+msgid "Создать группу"
+msgstr "Create group"
+
+msgid "Добавить расход"
+msgstr "Add expense"
+
+msgid "Мне должны"
+msgstr "Owed to me"
+
+msgid "Я должен"
+msgstr "I owe"
+
+msgid "Всё поровну 🎉"
+msgstr "All settled 🎉"
+
+msgid "Рассчитаться"
+msgstr "Settle up"
+
+msgid "Пригласить"
+msgstr "Invite"
+
+msgid "Сохранить"
+msgstr "Save"
+
+msgid "Удалить аккаунт"
+msgstr "Delete account"
+
+msgid "Удалённый пользователь"
+msgstr "Deleted user"
+
+msgid "Салам"
+msgstr "Hello"
+
+msgid "Мои группы"
+msgstr "My groups"
+
+msgid "Последние расходы"
+msgstr "Recent expenses"
+
+msgid "Последние действия"
+msgstr "Recent activity"
+
+msgid "Участники"
+msgstr "Members"
+
+msgid "Баланс"
+msgstr "Balance"
+
+msgid "История"
+msgstr "History"
+
+msgid "Обзор"
+msgstr "Overview"
+
+msgid "Расходы"
+msgstr "Expenses"
+
+msgid "Азырынча чыгым жок"
+msgstr "No expenses yet"
+
+msgid "Имя"
+msgstr "Name"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Фото профиля"
+msgstr "Profile photo"
+
+msgid "Загрузите изображение JPEG, PNG или WebP размером до 5 МБ."
+msgstr "Upload a JPEG, PNG, or WebP image up to 5 MB."
+
+msgid "Удалить фотографию"
+msgstr "Remove photo"
+
+msgid "Файл не должен превышать 5 МБ."
+msgstr "The file must not exceed 5 MB."
+
+msgid "Выберите изображение JPEG, PNG или WebP."
+msgstr "Choose a JPEG, PNG, or WebP image."
+
+msgid "Размер изображения слишком велик."
+msgstr "The image dimensions are too large."
+
+msgid "Не удалось прочитать изображение."
+msgstr "The image could not be read."
+
+msgid "Реквизиты для перевода (карта, телефон, банк)"
+msgstr "Payment details (card, phone, bank)"
+
+msgid "Реквизиты для перевода"
+msgstr "Payment details"
+
+msgid "Телефон"
+msgstr "Phone"
+
+msgid "Реквизиты"
+msgstr "Payment details"
+
+msgid "Язык"
+msgstr "Language"
+
+msgid "Avatar color"
+msgstr "Avatar color"
+
+msgid "Phone"
+msgstr "Phone"
+
+msgid "Payment info"
+msgstr "Payment info"
+
+msgid "Language"
+msgstr "Language"
+
+msgid "Preferred currency"
+msgstr "Preferred currency"
+
+msgid "Владелец"
+msgstr "Owner"
+
+msgid "Удалить участника"
+msgstr "Remove member"
+
+msgid "Удалить участника из группы?"
+msgstr "Remove this member from the group?"
+
+msgid "Валюта отображения"
+msgstr "Display currency"
+
+msgid "Безопасность"
+msgstr "Security"
+
+msgid "Редактировать профиль"
+msgstr "Edit profile"
+
+msgid "Сменить пароль"
+msgstr "Change password"
+
+msgid "Смена пароля"
+msgstr "Password change"
+
+msgid "Новый пароль"
+msgstr "New password"
+
+msgid "Сохранить пароль"
+msgstr "Save password"
+
+msgid "Сброс пароля"
+msgstr "Reset password"
+
+msgid "Введите email — мы отправим ссылку для сброса пароля."
+msgstr "Enter your email and we'll send you a password reset link."
+
+msgid "Отправить"
+msgstr "Send"
+
+msgid "Назад ко входу"
+msgstr "Back to sign in"
+
+msgid "Запросить снова"
+msgstr "Request another link"
+
+msgid "Ссылка недействительна"
+msgstr "Invalid link"
+
+msgid "Ссылка для сброса пароля недействительна или уже использована."
+msgstr "This password reset link is invalid or has already been used."
+
+msgid "Пароль изменён"
+msgstr "Password changed"
+
+msgid "Теперь вы можете войти с новым паролем."
+msgstr "You can now sign in with your new password."
+
+msgid "Создать аккаунт"
+msgstr "Create account"
+
+msgid "Уже есть аккаунт? Войти"
+msgstr "Already have an account? Sign in"
+
+msgid "Имя пользователя"
+msgstr "Username"
+
+msgid "Пароль"
+msgstr "Password"
+
+msgid "Забыли пароль?"
+msgstr "Forgot password?"
+
+msgid "Неверное имя пользователя или пароль"
+msgstr "Incorrect username or password"
+
+msgid "Удалить аккаунт? История сохранится."
+msgstr "Delete your account? Your history will be kept."
+
+msgid "Аккаунт удалён. Финансовая история сохранена."
+msgstr "Account deleted. Your financial history has been kept."
+
+msgid "Добро пожаловать в Тең-Тай!"
+msgstr "Welcome to Тең-Тай!"
+
+msgid "Профиль сохранён"
+msgstr "Profile saved"
+
+msgid "Закрыть"
+msgstr "Close"
+
+msgid "Выберите группу, чтобы добавить расход"
+msgstr "Choose a group to add an expense"
+
+msgid "У вас пока нет групп"
+msgstr "You don't have any groups yet"
+
+msgid "Пока нет групп"
+msgstr "No groups yet"
+
+msgid "Выберите группу"
+msgstr "Choose a group"
+
+msgid "Три шага, чтобы начать"
+msgstr "Three steps to get started"
+
+msgid "Пригласите друзей"
+msgstr "Invite friends"
+
+msgid "Создайте группу"
+msgstr "Create a group"
+
+msgid "Добавляйте расходы"
+msgstr "Add expenses"
+
+msgid "На главную"
+msgstr "Go to home"
+
+msgid "Доступ запрещён"
+msgstr "Access denied"
+
+msgid "У вас нет доступа к этой странице."
+msgstr "You don't have access to this page."
+
+msgid "Страница не найдена"
+msgstr "Page not found"
+
+msgid "Возможно, страница была удалена или перемещена."
+msgstr "The page may have been deleted or moved."
+
+msgid "Ошибка сервера"
+msgstr "Server error"
+
+msgid "Что-то пошло не так. Попробуйте позже."
+msgstr "Something went wrong. Please try again later."
+
+msgid "Групп пока нет"
+msgstr "No groups yet"
+
+msgid "Создать первую группу"
+msgstr "Create your first group"
+
+msgid "Название"
+msgstr "Name"
+
+msgid "Сумма"
+msgstr "Amount"
+
+msgid "Категория"
+msgstr "Category"
+
+msgid "Еда"
+msgstr "Food"
+
+msgid "Такси"
+msgstr "Taxi"
+
+msgid "Жильё"
+msgstr "Housing"
+
+msgid "Развлечения"
+msgstr "Entertainment"
+
+msgid "Другое"
+msgstr "Other"
+
+msgid "Кто оплатил"
+msgstr "Paid by"
+
+msgid "Кто участвовал"
+msgstr "Participants"
+
+msgid "Тип деления"
+msgstr "Split type"
+
+msgid "Поровну"
+msgstr "Equally"
+
+msgid "Доли"
+msgstr "Shares"
+
+msgid "Проценты"
+msgstr "Percentages"
+
+msgid "Сумма должна быть больше нуля"
+msgstr "The amount must be greater than zero"
+
+msgid "Введите корректную сумму"
+msgstr "Enter a valid amount"
+
+msgid "Выберите хотя бы одного участника"
+msgstr "Choose at least one participant"
+
+msgid "Расход добавлен"
+msgstr "Expense added"
+
+msgid "Расход обновлён"
+msgstr "Expense updated"
+
+msgid "Расход удалён"
+msgstr "Expense deleted"
+
+msgid "Удалить расход?"
+msgstr "Delete this expense?"
+
+msgid "Платёж отправлен на подтверждение"
+msgstr "Payment sent for confirmation"
+
+msgid "Платёж подтверждён"
+msgstr "Payment confirmed"
+
+msgid "Платёж отклонён"
+msgstr "Payment rejected"
+
+msgid "Нет доступа к этой группе"
+msgstr "You don't have access to this group"
+
+msgid "Вы вышли из группы"
+msgstr "You left the group"
+
+msgid "Вы присоединились к группе"
+msgstr "You joined the group"
+
+msgid "Ожидает"
+msgstr "Pending"
+
+msgid "Отклонён"
+msgstr "Rejected"
+
+msgid "Еженедельно"
+msgstr "Weekly"
+
+msgid "Ежемесячно"
+msgstr "Monthly"
+
+msgid "История пуста"
+msgstr "No history yet"
+
+msgid "10 вопросов, 20 секунд на ответ"
+msgstr "10 questions, 20 seconds per answer"
+
+msgid "10 вопросов, 20 секунд на ответ. Правильный ответ проверяется на сервере."
+msgstr "10 questions, 20 seconds per answer. Answers are verified on the server."
+
+msgid "Alias"
+msgstr "Alias"
+
+msgid "Truth or Dare"
+msgstr "Truth or Dare"
+
+msgid "Активна"
+msgstr "Active"
+
+msgid "Активные"
+msgstr "Active"
+
+msgid "Архив"
+msgstr "Archive"
+
+msgid "В архив"
+msgstr "Archive"
+
+msgid "В архивной группе нельзя добавлять расходы"
+msgstr "Expenses can't be added to an archived group"
+
+msgid "В группе достигнут лимит участников"
+msgstr "The group has reached its member limit"
+
+msgid "В какой группе?"
+msgstr "Which group?"
+
+msgid "Валюта группы не меняется после создания"
+msgstr "A group's currency can't be changed after it is created"
+
+msgid "Вам должны"
+msgstr "Owed to you"
+
+msgid "Ваш голос учтён. Ожидаем остальных участников."
+msgstr "Your vote has been counted. Waiting for the other members."
+
+msgid "Ваш результат:"
+msgstr "Your result:"
+
+msgid "Ваша догадка сохранена. Ожидаем остальных участников."
+msgstr "Your guess has been saved. Waiting for the other members."
+
+msgid "Викторина"
+msgstr "Quiz"
+
+msgid "Все"
+msgstr "All"
+
+msgid "Всего"
+msgstr "Total"
+
+msgid "Вы должны"
+msgstr "You owe"
+
+msgid "Вы запросили сброс пароля в «Тең-Тай». Перейдите по ссылке ниже:"
+msgstr "You requested a password reset for Тең-Тай. Follow the link below:"
+
+msgid "Вы уже участник этой группы"
+msgstr "You're already a member of this group"
+
+msgid "Выберите карту"
+msgstr "Choose a card"
+
+msgid "Выйти из группы?"
+msgstr "Leave the group?"
+
+msgid "Голосуйте за друзей"
+msgstr "Vote for your friends"
+
+msgid "Готово!"
+msgstr "Done!"
+
+msgid "Группа создана"
+msgstr "Group created"
+
+msgid "Две команды объясняют слова по очереди. У команды 60 секунд; правильный ответ приносит очко."
+msgstr "Two teams take turns explaining words. Each team has 60 seconds; each correct answer earns a point."
+
+msgid "Действие"
+msgstr "Dare"
+
+msgid "Действий пока нет"
+msgstr "No activity yet"
+
+msgid "Для этой игры нужно минимум 3 участника"
+msgstr "This game requires at least 3 players"
+
+msgid "Догадка сохранена. Ожидаем остальных участников."
+msgstr "Your guess has been saved. Waiting for the other players."
+
+msgid "Достигнут лимит групп"
+msgstr "The group limit has been reached"
+
+msgid "Если вы не запрашивали сброс пароля, просто проигнорируйте это письмо."
+msgstr "If you didn't request a password reset, you can ignore this email."
+
+msgid "Завершена"
+msgstr "Finished"
+
+msgid "Загрузка..."
+msgstr "Loading..."
+
+msgid "Здравствуйте!"
+msgstr "Hello!"
+
+msgid "Игра завершена!"
+msgstr "Game over!"
+
+msgid "Игра завершена."
+msgstr "Game over."
+
+msgid "Играйте с друзьями прямо с телефонов"
+msgstr "Play with friends right from your phones"
+
+msgid "Изменить"
+msgstr "Edit"
+
+msgid "Изменить расход"
+msgstr "Edit expense"
+
+msgid "Каждый участник голосует один раз за раунд. За себя голосовать нельзя."
+msgstr "Each player votes once per round. You can't vote for yourself."
+
+msgid "Ко входу"
+msgstr "Back to sign in"
+
+msgid "Колесо выберет, кто платит в следующий раз"
+msgstr "The wheel picks who pays next time"
+
+msgid "У каждого участника группы равный шанс быть выбранным."
+msgstr "Every group member has an equal chance of being selected."
+
+msgid "Колесо участников"
+msgstr "Players' wheel"
+
+msgid "Команда"
+msgstr "Team"
+
+msgid "Команда 1"
+msgstr "Team 1"
+
+msgid "Команда 2"
+msgstr "Team 2"
+
+msgid "Кому"
+msgstr "To"
+
+msgid "Копировать"
+msgstr "Copy"
+
+msgid "Копировать ссылку"
+msgstr "Copy link"
+
+msgid "Крутить"
+msgstr "Spin"
+
+msgid "Кто ближе к цене — тот победил"
+msgstr "The closest guess wins"
+
+msgid "Кто кому должен?"
+msgstr "Who owes whom?"
+
+msgid "Кто платит?"
+msgstr "Who's paying?"
+
+msgid "Кто самый...?"
+msgstr "Who's most likely to...?"
+
+msgid "Кто сколько платит"
+msgstr "Who pays how much"
+
+msgid "Лидерборд"
+msgstr "Leaderboard"
+
+msgid "Минимум платежей для расчёта"
+msgstr "Minimum number of payments for settlement"
+
+msgid "Можно отказаться от задания или пропустить ход — уважайте границы участников."
+msgstr "You can decline a prompt or skip a turn—please respect everyone's boundaries."
+
+msgid "Мой баланс"
+msgstr "My balance"
+
+msgid "Например, «Жатакана 305» — для общих расходов."
+msgstr "For example, “Dorm 305” for shared expenses."
+
+msgid "Начать заново"
+msgstr "Start over"
+
+msgid "Некорректная сумма"
+msgstr "Invalid amount"
+
+msgid "Нельзя выйти из группы с ненулевым балансом"
+msgstr "You can't leave a group while your balance isn't zero"
+
+msgid "Нельзя удалить владельца"
+msgstr "The group owner can't be removed"
+
+msgid "Нет вопросов"
+msgstr "No questions"
+
+msgid "Нет доступа"
+msgstr "Access denied"
+
+msgid "Нет товаров для игры."
+msgstr "There are no items for this game."
+
+msgid "Объясни слово за 60 секунд"
+msgstr "Describe the word in 60 seconds"
+
+msgid "Ожидание"
+msgstr "Waiting"
+
+msgid "Отклонить"
+msgstr "Reject"
+
+msgid "Отклонить может только получатель"
+msgstr "Only the recipient can reject this"
+
+msgid "Отправьте ссылку другу"
+msgstr "Send the link to a friend"
+
+msgid "Отправьте ссылку через WhatsApp или Telegram."
+msgstr "Share the link using WhatsApp or Telegram."
+
+msgid "Өткөр"
+msgstr "Pass"
+
+msgid "Передать ход"
+msgstr "Pass turn"
+
+msgid "Письмо отправлено"
+msgstr "Email sent"
+
+msgid "Платёж не может превышать текущий долг"
+msgstr "A payment can't exceed the current balance"
+
+msgid "Платежей пока нет"
+msgstr "No payments yet"
+
+msgid "Платежи"
+msgstr "Payments"
+
+msgid "Побеждает тот, чья догадка ближе всего к реальной цене."
+msgstr "The closest guess to the real price wins."
+
+msgid "Подтвердить может только получатель"
+msgstr "Only the recipient can confirm this"
+
+msgid "Подтверждён"
+msgstr "Confirmed"
+
+msgid "Поиск групп"
+msgstr "Search groups"
+
+msgid "Пока нет вопросов для викторины."
+msgstr "No quiz questions yet."
+
+msgid "Пока нет результатов"
+msgstr "No results yet"
+
+msgid "Пока никого нет"
+msgstr "No one here yet"
+
+msgid "Получено"
+msgstr "Received"
+
+msgid "Последняя активность"
+msgstr "Last active"
+
+msgid "Похожий расход уже добавлен"
+msgstr "A similar expense has already been added"
+
+msgid "Правда"
+msgstr "Truth"
+
+msgid "Правда или действие"
+msgstr "Truth or Dare"
+
+msgid "Пригласить в группу"
+msgstr "Invite to group"
+
+msgid "присоединяйтесь"
+msgstr "join"
+
+msgid "Проверьте почту (в режиме разработки письмо выводится в консоль)."
+msgstr "Check your email (in development, the message is printed in the console)."
+
+msgid "Пропустить ход / следующий участник"
+msgstr "Skip turn / next player"
+
+msgid "Разархивировать"
+msgstr "Unarchive"
+
+msgid "расходов"
+msgstr "expenses"
+
+msgid "Расходы по категориям"
+msgstr "Expenses by category"
+
+msgid "Расчёты"
+msgstr "Settlements"
+
+msgid "Раунд"
+msgstr "Round"
+
+msgid "Раунд завершён"
+msgstr "Round finished"
+
+msgid "Раунд завершён — победитель отмечен в результатах."
+msgstr "Round finished—the winner is shown in the results."
+
+msgid "Редактировать может автор или владелец"
+msgstr "Only the creator or owner can edit this"
+
+msgid "Результаты последнего раунда"
+msgstr "Last round's results"
+
+msgid "Результаты появятся после догадок всех участников."
+msgstr "Results will appear after everyone has submitted a guess."
+
+msgid "С уважением, команда Тең-Тай"
+msgstr "Regards, the Тең-Тай team"
+
+msgid "Сайт сам посчитает, кто кому сколько должен."
+msgstr "The app automatically calculates who owes whom and how much."
+
+msgid "Сбросить ссылку"
+msgstr "Reset link"
+
+msgid "Сначала создайте группу"
+msgstr "Create a group first"
+
+msgid "Создать"
+msgstr "Create"
+
+msgid "Ссылка-приглашение обновлена"
+msgstr "Invite link updated"
+
+msgid "Статистика"
+msgstr "Statistics"
+
+msgid "Статус архива изменён"
+msgstr "Archive status updated"
+
+msgid "Сумма слишком большая"
+msgstr "The amount is too large"
+
+msgid "Только владелец может архивировать"
+msgstr "Only the owner can archive this"
+
+msgid "Только владелец может сбросить приглашение"
+msgstr "Only the owner can reset the invitation"
+
+msgid "Только владелец может удалять участников"
+msgstr "Only the owner can remove members"
+
+msgid "Точные суммы"
+msgstr "Exact amounts"
+
+msgid "Туура"
+msgstr "Correct"
+
+msgid "У вас нет долга в этой группе"
+msgstr "You don't owe anything in this group"
+
+msgid "Угадай цену"
+msgstr "Guess the price"
+
+msgid "Удалить расход"
+msgstr "Delete expense"
+
+msgid "Удалять может автор или владелец"
+msgstr "Only the creator or owner can delete this"
+
+msgid "Участник удалён"
+msgstr "Member removed"
+
+msgid "участников"
+msgstr "members"
+
+msgid "Ходит"
+msgstr "It's their turn"
+
+msgid "Цена"
+msgstr "Price"
+
+msgid "Эсеп тең, достук бекем!"
+msgstr "The books are even, the friendship is strong!"
+
+msgid "Я оплатил"
+msgstr "I paid"

@@ -1,0 +1,90 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}Тең-Тай{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+  <!-- Toast-контейнер -->
+  <div class="toast-wrap">
+    {% for message in messages %}
+      <div class="toast {{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+
+  {% if user.is_authenticated %}
+  <!-- Верхняя навигация (десктоп) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand">Тең-Тай</span>
+      <nav>
+        <a href="{% url 'expenses:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% trans "Главная" %}</a>
+        <a href="{% url 'expenses:group_list' %}" class="{% if 'group' in request.resolver_match.url_name %}active{% endif %}">{% trans "Группы" %}</a>
+        <a href="{% url 'games:catalog' %}" class="{% if 'game' in request.resolver_match.url_name or 'catalog' in request.resolver_match.url_name %}active{% endif %}">{% trans "Игры" %}</a>
+        <a href="{% url 'expenses:people' %}">{% trans "Люди" %}</a>
+        <a href="{% url 'accounts:profile' %}">{% trans "Профиль" %}</a>
+      </nav>
+      {% include "partials/lang_switch.html" %}
+    </div>
+  </header>
+  {% endif %}
+
+  {% if user.is_authenticated %}
+  <div class="mobile-language-switch">
+    {% include "partials/lang_switch.html" %}
+  </div>
+  {% endif %}
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if user.is_authenticated %}
+  <!-- Нижняя навигация (мобильные) -->
+  <nav class="bottomnav">
+    <a href="{% url 'expenses:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+      <span class="nav-icon"><i class="bi bi-house-door"></i></span>{% trans "Главная" %}
+    </a>
+    <a href="{% url 'expenses:group_list' %}" class="{% if 'group' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="bi bi-people"></i></span>{% trans "Группы" %}
+      {% if nav_groups_badge %}<span class="nav-badge">{{ nav_groups_badge }}</span>{% endif %}
+    </a>
+    <a href="{% url 'expenses:group_list' %}" onclick="openSheet('quick-add-sheet'); return false;" aria-label="{% trans 'Добавить расход' %}">
+      <span class="fab"><i class="bi bi-plus"></i></span>
+    </a>
+    <a href="{% url 'games:catalog' %}" class="{% if 'game' in request.resolver_match.url_name or 'catalog' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="bi bi-controller"></i></span>{% trans "Игры" %}
+    </a>
+    <a href="{% url 'accounts:profile' %}" class="{% if 'profile' in request.resolver_match.url_name %}active{% endif %}">
+      <span class="nav-icon"><i class="bi bi-person"></i></span>{% trans "Профиль" %}
+    </a>
+  </nav>
+
+  <!-- Bottom sheet быстрого добавления -->
+  <div class="sheet-backdrop" id="quick-add-sheet">
+    <div class="sheet">
+      <h2 class="section-title">{% trans "Добавить расход" %}</h2>
+      <p class="muted">{% trans "Выберите группу, чтобы добавить расход" %}</p>
+      {% for g in user.group_memberships.all %}
+        <a href="{% url 'expenses:expense_add' g.group.id %}" class="list-row">
+          <span class="avatar" style="background:{{ g.group.color }}">{{ g.group.emoji }}</span>
+          <span class="grow">{{ g.group.name }}</span>
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      {% empty %}
+        <p class="muted">{% trans "У вас пока нет групп" %}</p>
+      {% endfor %}
+      <button class="btn btn-ghost btn-block mt-16" onclick="closeSheet('quick-add-sheet')">{% trans "Закрыть" %}</button>
+    </div>
+  </div>
+  {% endif %}
+
+  <script src="{% static 'js/app.js' %}?v=2"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

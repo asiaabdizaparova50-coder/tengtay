@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Кто платит?" %}{% endblock %}
+{% block content %}
+<style>
+  .wheel{width:280px;height:280px;border-radius:50%;margin:auto;position:relative;border:8px solid #fff;box-shadow:0 2px 14px #0002;transition:transform 4s cubic-bezier(.12,.75,.18,1)}
+  .wheel-segment{position:absolute;left:50%;top:50%;width:100px;margin-left:-50px;margin-top:-12px;text-align:right;font-size:12px;font-weight:700;transform-origin:50% 12px;color:#111}
+</style>
+<h1 class="page-title mb-16">🎡 {% trans "Кто платит?" %}</h1>
+<p class="muted mb-16">{% trans "У каждого участника группы равный шанс быть выбранным." %}</p>
+
+<div class="card text-center">
+  <div class="wheel-wrap">
+    <div class="wheel-pointer">▼</div>
+    <div id="wheel" class="wheel" role="img" aria-label="{% trans 'Колесо участников' %}">
+      {% for m in members %}<div class="wheel-segment" style="--segment:{{ forloop.counter0 }};--segments:{{ members|length }};--color:hsl({{ forloop.counter0 }}00,70%,60%)">{% include "partials/avatar.html" with profile=m.user.profile name=m.user.first_name|default:m.user.username size="avatar-sm" %} {{ m.user.first_name|default:m.user.username }}</div>{% endfor %}
+    </div>
+  </div>
+  <button class="btn btn-primary btn-block mt-16" id="spin-btn">{% trans "Крутить" %}</button>
+  <button class="btn btn-secondary btn-block mt-8" id="restart-btn">{% trans "Начать заново" %}</button>
+  <div id="result" class="mt-16"></div>
+</div>
+
+<div class="card mt-16">
+  <h2 class="section-title">{% trans "Статистика" %}</h2>
+  {% for s in stats %}
+    <div class="list-row">
+      {% include "partials/avatar.html" with profile=s.user.profile name=s.user.first_name|default:s.user.username size="avatar-sm" %}
+      <span class="grow">{{ s.user.first_name|default:s.user.username }}</span>
+      <span class="badge badge-info">{{ s.count }}</span>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const btn = document.getElementById('spin-btn');
+  const restartBtn = document.getElementById('restart-btn');
+  const wheel = document.getElementById('wheel');
+  const memberCount = {{ members|length }};
+  let rotation = 0;
+  const segments = [...wheel.children];
+  segments.forEach((segment, i) => segment.style.transform = `rotate(${i * 360 / memberCount}deg) translateY(-112px)`);
+  wheel.style.background = 'conic-gradient(' + segments.map((segment, i) =>
+    `${segment.style.getPropertyValue('--color')} ${i * 100 / memberCount}% ${(i + 1) * 100 / memberCount}%`
+  ).join(',') + ')';
+  function post(action) {
+    return fetch('', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({action})
+    }).then(response => response.json());
+  }
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    try {
+      const data = await post('spin');
+      const segment = 360 / memberCount;
+      rotation += 1440 + (360 - (data.index + 0.5) * segment - rotation % 360 + 360) % 360;
+      wheel.style.transform = `rotate(${rotation}deg)`;
+      setTimeout(() => {
+        document.getElementById('result').textContent = '🎉 ' + data.chosen;
+        btn.disabled = false;
+        document.querySelectorAll('.list-row .badge').forEach((badge, index) => {
+          if (index === data.index) badge.textContent = Number(badge.textContent) + 1;
+        });
+      }, 4000);
+    } catch (error) { btn.disabled = false; }
+  });
+  restartBtn.addEventListener('click', async () => {
+    restartBtn.disabled = true;
+    await post('restart');
+    rotation = 0;
+    wheel.style.transform = 'rotate(0deg)';
+    document.getElementById('result').textContent = '';
+    document.querySelectorAll('.list-row .badge').forEach(badge => badge.textContent = '0');
+    restartBtn.disabled = false;
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}Truth or Dare{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">🎭 Truth or Dare</h1>
+<p class="muted mb-16">{% trans "Ходит" %}: <strong id="player">{{ player }}</strong>. {% trans "Можно отказаться от задания или пропустить ход — уважайте границы участников." %}</p>
+<div class="card text-center">
+  <div id="card-text" class="amount" style="font-size:20px; min-height:60px;">{% if current_card %}{{ current_card }}{% else %}{% trans "Выберите карту" %}{% endif %}</div>
+  <div class="flex gap-8 mt-16">
+    <button class="btn btn-primary btn-block" data-kind="truth" {% if not is_turn %}disabled{% endif %}>{% trans "Правда" %}</button>
+    <button class="btn btn-danger btn-block" data-kind="dare" {% if not is_turn %}disabled{% endif %}>{% trans "Действие" %}</button>
+  </div>
+  <button class="btn btn-secondary btn-block mt-8" id="next-turn" {% if not is_turn %}disabled{% endif %}>{% trans "Пропустить ход / следующий участник" %}</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const csrfToken = '{{ csrf_token }}';
+  const sessionId = {{ session.id }};
+  document.querySelectorAll('[data-kind]').forEach(button => button.addEventListener('click', async () => {
+    button.disabled = true;
+    const response = await fetch('', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({action: 'draw', kind: button.dataset.kind, session_id: sessionId})
+    });
+    const data = await response.json();
+    document.getElementById('card-text').textContent = data.card || data.error || '';
+    document.getElementById('next-turn').disabled = false;
+    button.disabled = false;
+  }));
+  document.getElementById('next-turn').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    const response = await fetch('', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({action: 'next', session_id: sessionId})
+    });
+    const data = await response.json();
+    if (data.next_player) {
+      document.getElementById('player').textContent = data.next_player;
+      document.getElementById('card-text').textContent = '{% trans "Выберите карту" %}';
+      document.querySelectorAll('[data-kind]').forEach(control => control.disabled = true);
+      button.disabled = true;
+    } else button.disabled = false;
+  });
+  setInterval(async () => {
+    const response = await fetch('{{ poll_url }}');
+    const data = await response.json();
+    if (data.round !== {{ session.current_round }}) location.reload();
+  }, 3000);
+</script>
+{% endblock %}

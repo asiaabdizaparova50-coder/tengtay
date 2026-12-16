@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Викторина" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">🧠 {% trans "Викторина" %}</h1>
+<p class="muted mb-16">{% trans "10 вопросов, 20 секунд на ответ. Правильный ответ проверяется на сервере." %}</p>
+
+<div class="card" id="quiz-card">
+  {% if not questions %}
+    <div class="empty">{% trans "Для начала игры добавьте не менее 10 вопросов викторины." %}</div>
+  {% else %}
+  <div class="flex-between mb-16">
+    <span class="caption" id="q-counter">1 / 10</span>
+    <span class="badge badge-info" id="timer">{{ seconds }}</span>
+  </div>
+  <h2 class="section-title" id="q-text">{% trans "Загрузка..." %}</h2>
+  <div id="options" class="grid" style="gap:8px;"></div>
+  <div id="quiz-result" class="mt-16"></div>
+  {% endif %}
+</div>
+
+<div class="card mt-16">
+  <h2 class="section-title">{% trans "Лидерборд" %}</h2>
+  {% for r in leaderboard %}
+    <div class="list-row">
+      {% include "partials/avatar.html" with profile=r.user.profile name=r.user.first_name|default:r.user.username size="avatar-sm" %}
+      <span class="grow">{{ r.user.first_name|default:r.user.username }}</span>
+      <span class="amount">{{ r.score }}/{{ r.total }}</span>
+    </div>
+  {% empty %}
+    <div class="empty">{% trans "Пока нет результатов" %}</div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if questions %}
+{{ questions|json_script:"quiz-questions" }}
+<script>
+  const questions = JSON.parse(document.getElementById('quiz-questions').textContent);
+  const sessionId = {{ session.id }};
+  const secondsPerQuestion = {{ seconds }};
+  const initialPosition = {{ initial_position }};
+  let idx = initialPosition, score = {{ initial_score }}, timer = null;
+  let timeLeft = {{ initial_seconds }}, submitting = false;
+  const qText = document.getElementById('q-text');
+  const options = document.getElementById('options');
+  const counter = document.getElementById('q-counter');
+  const timerEl = document.getElementById('timer');
+
+  function render() {
+    if (idx >= questions.length) {
+      qText.textContent = '{% trans "Готово!" %} ' + score + '/' + questions.length;
+      options.innerHTML = '';
+      timerEl.textContent = '✓';
+      return;
+    }
+    const q = questions[idx];
+    counter.textContent = (idx + 1) + ' / ' + questions.length;
+    qText.textContent = q.text;
+    options.innerHTML = '';
+    Object.entries(q.options).forEach(([key, val]) => {
+      const b = document.createElement('button');
+      b.className = 'btn btn-secondary btn-block';
+      b.textContent = val;
+      b.onclick = () => answer(q, key, b);
+      options.appendChild(b);
+    });
+    timeLeft = idx === initialPosition ? {{ initial_seconds }} : secondsPerQuestion;
+    timerEl.textContent = timeLeft;
+    clearInterval(timer);
+    timer = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if (timeLeft <= 0) submitAnswer(q, '', null);
+    }, 1000);
+  }
+
+  function submitAnswer(q, key, btn) {
+    if (submitting) return;
+    submitting = true;
+    clearInterval(timer);
+    fetch('', {
+      method: 'POST',
+      headers: { 'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({session_id: sessionId, position: q.position, answer: key})
+    }).then(r => r.json()).then(data => {
+      if (data.error) throw new Error(data.error);
+      if (data.correct) { score++; if (btn) { btn.style.background = 'var(--credit)'; btn.style.color = '#fff'; } }
+      else if (btn) { btn.style.background = 'var(--debt)'; btn.style.color = '#fff'; }
+      if (data.finished) {
+        document.getElementById('quiz-result').textContent = '{% trans "Ваш результат:" %} ' + data.score + '/' + questions.length;
+        idx = questions.length;
+      } else idx++;
+      setTimeout(() => { submitting = false; render(); }, 700);
+    }).catch(() => { submitting = false; });
+  }
+  function answer(q, key, btn) { submitAnswer(q, key, btn); }
+  render();
+</script>
+{% endif %}
+{% endblock %}

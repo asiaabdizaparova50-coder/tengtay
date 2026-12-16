@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}Alias{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">🗣️ Alias</h1>
+<p class="muted mb-16">{% trans "Две команды объясняют слова по очереди. У команды 60 секунд; правильный ответ приносит очко." %}</p>
+<div class="card text-center">
+  <div class="flex-between mb-16">
+    <span class="badge badge-info" id="team">{% trans "Команда" %} {{ state.team }}</span>
+    <span class="badge badge-info" id="timer">{{ state.seconds }}</span>
+  </div>
+  <div class="flex-between mb-16">
+    <span>{% trans "Команда 1" %}: <strong id="score-a">{{ state.team_a_score }}</strong></span>
+    <span>{% trans "Команда 2" %}: <strong id="score-b">{{ state.team_b_score }}</strong></span>
+  </div>
+  <div class="amount amount-lg" id="word" style="min-height:60px;">{{ state.word }}</div>
+  <div class="flex gap-8 mt-16">
+    <button class="btn btn-primary btn-block" data-action="correct">{% trans "Туура" %}</button>
+    <button class="btn btn-secondary btn-block" data-action="skip">{% trans "Өткөр" %}</button>
+  </div>
+  <button class="btn btn-secondary btn-block mt-8" data-action="end_turn">{% trans "Передать ход" %}</button>
+  <button class="btn btn-secondary btn-block mt-8" data-action="restart">{% trans "Начать заново" %}</button>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const csrfToken = '{{ csrf_token }}';
+  const sessionId = {{ session.id }};
+  function updateState(data) {
+    document.getElementById('team').textContent = '{% trans "Команда" %} ' + data.team;
+    document.getElementById('timer').textContent = data.seconds;
+    document.getElementById('score-a').textContent = data.team_a_score;
+    document.getElementById('score-b').textContent = data.team_b_score;
+    document.getElementById('word').textContent = data.word || '—';
+  }
+  async function action(name) {
+    const response = await fetch('', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({action: name, session_id: sessionId})
+    });
+    if (response.ok) updateState(await response.json());
+  }
+  document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => action(button.dataset.action)));
+  setInterval(() => action('status'), 1000);
+</script>
+{% endblock %}

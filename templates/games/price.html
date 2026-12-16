@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Угадай цену" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">💰 {% trans "Угадай цену" %}</h1>
+<p class="muted mb-16">{% trans "Побеждает тот, чья догадка ближе всего к реальной цене." %}</p>
+<div class="card" id="price-game">
+  {% if item %}
+    <div class="flex-between mb-16">
+      <span class="caption">{% trans "Раунд" %} {{ item.round }} / {{ item.total_rounds }}</span>
+      <span class="badge badge-info" id="submitted-count">{{ item.submitted }} / {{ group.members.count }}</span>
+    </div>
+    <div class="text-center">
+      {% if item.image_url %}<img src="{{ item.image_url }}" alt="{{ item.name }}" style="max-width:100%;max-height:240px;object-fit:contain;">{% else %}<div style="font-size:64px">{{ item.emoji }}</div>{% endif %}
+      <h2 class="section-title">{{ item.name }}</h2>
+    </div>
+    {% if item.already_guessed %}
+      <p class="muted text-center">{% trans "Ваша догадка сохранена. Ожидаем остальных участников." %}</p>
+    {% else %}
+      <form id="guess-form" class="flex gap-8 mt-16">
+        {% csrf_token %}
+        <input id="guess" type="number" min="0" step="0.01" required inputmode="decimal" placeholder="{% trans 'Цена' %}">
+        <button class="btn btn-primary" type="submit">{% trans "Отправить" %}</button>
+      </form>
+    {% endif %}
+    <div id="round-result" class="mt-16"></div>
+  {% else %}
+    <div class="empty">{% trans "Нет товаров для игры." %}</div>
+  {% endif %}
+</div>
+<div class="card mt-16">
+  <h2 class="section-title">{% trans "Результаты последнего раунда" %}</h2>
+  <div id="price-results">
+    {% for result in results %}
+      <div class="list-row"><span class="grow">{{ result.name }}</span><span>{{ result.guess }}</span><span class="badge badge-info">{{ result.score }}</span>{% if result.winner %}<span>🏆</span>{% endif %}</div>
+    {% empty %}<div class="empty">{% trans "Результаты появятся после догадок всех участников." %}</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if item %}
+<script>
+  const csrfToken = '{{ csrf_token }}';
+  const sessionId = {{ session.id }};
+  const currentRound = {{ item.round }};
+  function renderResults(results) {
+    const container = document.getElementById('price-results');
+    container.innerHTML = '';
+    results.forEach(result => {
+      const row = document.createElement('div');
+      row.className = 'list-row';
+      row.textContent = result.name + ' · ' + result.guess + ' · ' + result.score + (result.winner ? ' 🏆' : '');
+      container.appendChild(row);
+    });
+  }
+  const form = document.getElementById('guess-form');
+  if (form) form.addEventListener('submit', event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    fetch('', {
+      method: 'POST',
+      headers: {'X-CSRFToken': '{{ csrf_token }}', 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({session_id: sessionId, guess: document.getElementById('guess').value})
+    }).then(response => response.json()).then(data => {
+      if (data.error) throw new Error(data.error);
+      document.getElementById('round-result').textContent = data.complete
+        ? '{% trans "Раунд завершён — победитель отмечен в результатах." %}'
+        : '{% trans "Догадка сохранена. Ожидаем остальных участников." %}';
+      if (data.submitted) document.getElementById('submitted-count').textContent = data.submitted + ' / ' + data.total;
+      if (data.complete) {
+        renderResults(data.results);
+        if (data.finished) document.getElementById('price-game').textContent = '{% trans "Игра завершена." %}';
+        else setTimeout(() => location.reload(), 1600);
+      }
+    }).catch(() => { button.disabled = false; });
+  });
+  setInterval(async () => {
+    const body = await fetch('', {
+      method: 'POST',
+      headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/x-www-form-urlencoded'},
+      body: new URLSearchParams({session_id: sessionId, action: 'status'})
+    }).then(response => response.json());
+    if (body.results) renderResults(body.results);
+    if (document.getElementById('submitted-count')) {
+      document.getElementById('submitted-count').textContent = body.submitted + ' / ' + body.total;
+    }
+    if (body.finished) {
+      document.getElementById('price-game').textContent = '{% trans "Игра завершена." %}';
+    } else if (body.round !== currentRound) location.reload();
+  }, 3000);
+</script>
+{% endif %}
+{% endblock %}

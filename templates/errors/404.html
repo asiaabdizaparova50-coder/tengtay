@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}404{% endblock %}
+{% block content %}
+<div class="error-page">
+  <div class="code">404</div>
+  <h1 class="page-title">{% trans "Страница не найдена" %}</h1>
+  <p class="muted">{% trans "Возможно, страница была удалена или перемещена." %}</p>
+  <a href="{% url 'expenses:home' %}" class="btn btn-primary mt-16">{% trans "На главную" %}</a>
+</div>
+{% endblock %}

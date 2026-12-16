@@ -1,0 +1,42 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% trans "Вход" %} — Тең-Тай</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+  <div class="container" style="max-width:420px; padding-top:48px;">
+    <div class="text-center mb-16">
+      <div style="font-size:48px;">🤝</div>
+      <h1 class="page-title">Тең-Тай</h1>
+      <p class="muted">Эсеп тең, достук бекем!</p>
+    </div>
+    <div class="card">
+      <h2 class="section-title">{% trans "Вход" %}</h2>
+      {% if form.errors %}<div class="toast error mb-16">{% trans "Неверное имя пользователя или пароль" %}</div>{% endif %}
+      <form method="post">
+        {% csrf_token %}
+        <div class="field">
+          <label for="id_username">{% trans "Имя пользователя" %}</label>
+          <input type="text" name="username" id="id_username" autofocus required>
+        </div>
+        <div class="field">
+          <label for="id_password">{% trans "Пароль" %}</label>
+          <input type="password" name="password" id="id_password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn btn-primary btn-block">{% trans "Войти" %}</button>
+      </form>
+      <div class="flex-between mt-16">
+        <a href="{% url 'accounts:register' %}">{% trans "Регистрация" %}</a>
+        <a href="{% url 'accounts:password_reset' %}">{% trans "Забыли пароль?" %}</a>
+      </div>
+    </div>
+  </div>
+  <script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

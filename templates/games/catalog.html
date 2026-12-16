@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Игры" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">{% trans "Игры" %}</h1>
+<p class="muted mb-16">{% trans "Играйте с друзьями прямо с телефонов" %}</p>
+
+<div class="grid grid-cards">
+  <div class="game-card grad-1">
+    <div class="g-emoji">🎡</div>
+    <div>
+      <div class="g-title">{% trans "Кто платит?" %}</div>
+      <div class="g-desc">{% trans "Колесо выберет, кто платит в следующий раз" %}</div>
+    </div>
+  </div>
+  <div class="game-card grad-2">
+    <div class="g-emoji">🧠</div>
+    <div>
+      <div class="g-title">{% trans "Викторина" %}</div>
+      <div class="g-desc">{% trans "10 вопросов, 20 секунд на ответ" %}</div>
+    </div>
+  </div>
+  <div class="game-card grad-3">
+    <div class="g-emoji">💰</div>
+    <div>
+      <div class="g-title">{% trans "Угадай цену" %}</div>
+      <div class="g-desc">{% trans "Кто ближе к цене — тот победил" %}</div>
+    </div>
+  </div>
+  <div class="game-card grad-4">
+    <div class="g-emoji">🗣️</div>
+    <div>
+      <div class="g-title">Alias</div>
+      <div class="g-desc">{% trans "Объясни слово за 60 секунд" %}</div>
+    </div>
+  </div>
+  <div class="game-card grad-5">
+    <div class="g-emoji">🎭</div>
+    <div>
+      <div class="g-title">Truth or Dare</div>
+      <div class="g-desc">{% trans "Правда или действие" %}</div>
+    </div>
+  </div>
+  <div class="game-card grad-6">
+    <div class="g-emoji">🏆</div>
+    <div>
+      <div class="g-title">{% trans "Кто самый...?" %}</div>
+      <div class="g-desc">{% trans "Голосуйте за друзей" %}</div>
+    </div>
+  </div>
+</div>
+
+<h2 class="section-title">{% trans "Выберите группу" %}</h2>
+<div class="card">
+  {% for g in user.group_memberships.all %}
+    <div class="list-row">
+      <span class="avatar" style="background:{{ g.group.color }}">{{ g.group.emoji }}</span>
+      <span class="grow">{{ g.group.name }}</span>
+      <a href="{% url 'games:roulette' g.group.id %}" class="btn btn-ghost" title="{% trans 'Кто платит?' %}">🎡</a>
+      <a href="{% url 'games:quiz' g.group.id %}" class="btn btn-ghost" title="{% trans 'Викторина' %}">🧠</a>
+      <a href="{% url 'games:price' g.group.id %}" class="btn btn-ghost" title="{% trans 'Угадай цену' %}">💰</a>
+    </div>
+  {% empty %}
+    <div class="empty">{% trans "Сначала создайте группу" %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

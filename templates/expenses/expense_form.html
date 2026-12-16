@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if is_edit %}{% trans "Изменить расход" %}{% else %}{% trans "Добавить расход" %}{% endif %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">{% if is_edit %}{% trans "Изменить расход" %}{% else %}{% trans "Добавить расход" %}{% endif %}</h1>
+
+<div class="card">
+  <form method="post" id="expense-form">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="toast error mb-16">{{ form.non_field_errors }}</div>{% endif %}
+
+    <div class="field">
+      <label for="id_group">{% trans "В какой группе?" %}</label>
+      {{ form.group }}
+    </div>
+
+    <div class="field">
+      <label for="id_title">{% trans "Название" %}</label>
+      {{ form.title }}
+    </div>
+
+    <div class="field">
+      <label for="id_amount">{% trans "Сумма" %} ({{ group.currency }})</label>
+      <input type="text" name="amount" id="id_amount" inputmode="decimal" value="{{ form.amount.value|default:'' }}" style="font-size:24px; font-weight:700; text-align:center;" required>
+      {% for error in form.amount.errors %}<div class="error"><i class="bi bi-exclamation-circle"></i>{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="id_category">{% trans "Категория" %}</label>
+      {{ form.category }}
+    </div>
+
+    <div class="field">
+      <label for="id_paid_by">{% trans "Кто оплатил" %}</label>
+      {{ form.paid_by }}
+    </div>
+
+    <div class="field">
+      <label>{% trans "Кто участвовал" %}</label>
+      <div class="chips">
+        {% for u in form.fields.participants.queryset %}
+          <label class="chip {% if u in form.initial.participants %}active{% endif %}">
+            <input type="checkbox" name="participants" value="{{ u.id }}" data-name="{{ u.first_name|default:u.username }}"
+                   {% if u in form.initial.participants %}checked{% endif %}>
+            {% include "partials/avatar.html" with profile=u.profile name=u.first_name|default:u.username only %}
+            {{ u.first_name|default:u.username }}
+          </label>
+        {% endfor %}
+      </div>
+      {% for error in form.participants.errors %}<div class="error">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="field">
+      <label for="id_split_type">{% trans "Тип деления" %}</label>
+      {{ form.split_type }}
+    </div>
+
+    <div class="card card-flat mb-16">
+      <div class="caption mb-8">{% trans "Кто сколько платит" %}</div>
+      <div id="split-preview"></div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">{% trans "Сохранить" %}</button>
+  </form>
+</div>
+
+{% if is_edit %}
+  <form method="post" action="{% url 'expenses:expense_delete' expense.id %}" class="mt-16" onsubmit="return confirm('{% trans "Удалить расход?" %}')">{% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-block"><i class="bi bi-trash"></i> {% trans "Удалить расход" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

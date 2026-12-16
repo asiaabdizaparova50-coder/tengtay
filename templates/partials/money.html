@@ -1,0 +1,8 @@
+{% load i18n %}
+{% if amount > 0 %}
+  <span class="amount amount-credit">+{{ amount }} {{ currency }}</span>
+{% elif amount < 0 %}
+  <span class="amount amount-debt">−{{ amount }}</span>
+{% else %}
+  <span class="amount amount-zero">{% trans "Всё поровну 🎉" %}</span>
+{% endif %}

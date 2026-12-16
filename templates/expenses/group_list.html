@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Группы" %}{% endblock %}
+{% block content %}
+<div class="flex-between mb-16">
+  <h1 class="page-title">{% trans "Группы" %}</h1>
+  <a href="{% url 'expenses:group_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Создать" %}</a>
+</div>
+
+<form method="get" class="mb-16">
+  <div class="field" style="margin:0;">
+    <input type="search" name="q" value="{{ q }}" placeholder="{% trans 'Поиск групп' %}">
+  </div>
+  <div class="segmented mt-8">
+    <a href="?tab=active{% if q %}&q={{ q }}{% endif %}" class="{% if tab == 'active' %}active{% endif %}">{% trans "Активные" %}</a>
+    <a href="?tab=archive{% if q %}&q={{ q }}{% endif %}" class="{% if tab == 'archive' %}active{% endif %}">{% trans "Архив" %}</a>
+  </div>
+</form>
+
+<div class="grid grid-cards">
+  {% for g in groups %}
+    <a href="{% url 'expenses:group_detail' g.id %}" class="card" style="text-decoration:none; color:inherit;">
+      <div class="flex-between">
+        <span class="avatar" style="background:{{ g.color }}">{{ g.emoji }}</span>
+        {% if g.is_archived %}<span class="badge badge-info">{% trans "Архив" %}</span>{% endif %}
+      </div>
+      <h3 class="section-title" style="margin:12px 0 4px;">{{ g.name }}</h3>
+      <div class="caption">{{ g.members_count }} {% trans "участников" %} · {{ g.expenses_count }} {% trans "расходов" %}</div>
+      <div class="caption mt-8">{% trans "Последняя активность" %}: {{ g.last_activity|date:"d.m.Y" }}</div>
+    </a>
+  {% empty %}
+    <div class="empty"><div class="icon">👥</div>{% trans "Групп пока нет" %}<br><a href="{% url 'expenses:group_create' %}" class="btn btn-primary mt-16">{% trans "Создать группу" %}</a></div>
+  {% endfor %}
+</div>
+{% endblock %}
