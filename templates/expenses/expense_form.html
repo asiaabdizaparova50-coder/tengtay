@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block page_class %}screen-expense-form{% endblock %}
 {% block title %}{% if is_edit %}{% trans "Изменить расход" %}{% else %}{% trans "Добавить расход" %}{% endif %}{% endblock %}
 {% block content %}
 <h1 class="page-title mb-16">{% if is_edit %}{% trans "Изменить расход" %}{% else %}{% trans "Добавить расход" %}{% endif %}</h1>
 
-<div class="card">
-  <form method="post" id="expense-form">
+<div class="card expense-form-card">
+  <form method="post" id="expense-form" enctype="multipart/form-data">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="toast error mb-16">{{ form.non_field_errors }}</div>{% endif %}
 
@@ -28,6 +29,12 @@
     <div class="field">
       <label for="id_category">{% trans "Категория" %}</label>
       {{ form.category }}
+    </div>
+
+    <div class="field">
+      <label for="id_receipt">{% trans "Фото чека" %}</label>
+      {{ form.receipt }}
+      {% if is_edit and expense.receipt %}<div class="caption mt-8"><a href="{{ expense.receipt.url }}" target="_blank">{% trans "Текущий чек" %}</a></div>{% endif %}
     </div>
 
     <div class="field">

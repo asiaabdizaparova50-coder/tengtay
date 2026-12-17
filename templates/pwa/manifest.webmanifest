@@ -1,0 +1,19 @@
+{
+  "name": "Тең-Тай — совместные расходы",
+  "short_name": "Тең-Тай",
+  "description": "Совместные расходы, балансы и расчёты для друзей",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7fb",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

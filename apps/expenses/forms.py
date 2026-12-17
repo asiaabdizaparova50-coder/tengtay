@@ -5,7 +5,7 @@ from django import forms
 from django.contrib.auth.models import User
 from django.utils.translation import gettext_lazy as _
 
-from .models import Group, Expense, CATEGORY_CHOICES, SPLIT_CHOICES, CURRENCY_CHOICES
+from .models import Group, Expense, RecurringExpense, CATEGORY_CHOICES, SPLIT_CHOICES, CURRENCY_CHOICES
 
 
 class GroupForm(forms.ModelForm):
@@ -28,6 +28,7 @@ class ExpenseForm(forms.Form):
     paid_by = forms.ModelChoiceField(queryset=User.objects.none(), label=_("Кто оплатил"))
     participants = forms.ModelMultipleChoiceField(queryset=User.objects.none(), label=_("Кто участвовал"))
     split_type = forms.ChoiceField(choices=SPLIT_CHOICES, label=_("Тип деления"))
+    receipt = forms.ImageField(label=_("Фото чека"), required=False)
 
     def __init__(self, *args, user=None, group=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -62,6 +63,20 @@ class ExpenseForm(forms.Form):
         if participants is not None and len(participants) < 1:
             raise forms.ValidationError(_("Выберите хотя бы одного участника"))
         return data
+
+
+class RecurringExpenseForm(forms.ModelForm):
+    class Meta:
+        model = RecurringExpense
+        fields = ("title", "amount", "paid_by", "category", "interval", "next_run")
+        widgets = {"next_run": forms.DateInput(attrs={"type": "date"})}
+
+    def __init__(self, *args, group=None, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if group is not None:
+            members = User.objects.filter(group_memberships__group=group)
+            self.fields["paid_by"].queryset = members
+            self.fields["paid_by"].initial = user
 
 
 class PaymentForm(forms.Form):

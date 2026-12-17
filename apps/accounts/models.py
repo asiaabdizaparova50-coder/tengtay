@@ -28,6 +28,8 @@ class Profile(models.Model):
     payment_info = models.TextField(blank=True, help_text=_("Реквизиты для перевода (карта, телефон, банк)"))
     language = models.CharField(max_length=2, choices=[("ky", "Кыргызча"), ("ru", "Русский"), ("en", "English")], default="ru")
     preferred_currency = models.CharField(max_length=3, choices=[("KGS", "KGS"), ("USD", "USD")], default="KGS")
+    two_factor_secret = models.CharField(max_length=64, blank=True)
+    two_factor_enabled = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -37,3 +39,13 @@ class Profile(models.Model):
     def initial(self):
         name = self.user.first_name or self.user.username
         return name[:1].upper()
+
+
+class LoginActivity(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="login_activity")
+    ip_address = models.GenericIPAddressField(blank=True, null=True)
+    user_agent = models.CharField(max_length=500, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]

@@ -1,67 +1,96 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block page_class %}screen-games{% endblock %}
 {% block title %}{% trans "Игры" %}{% endblock %}
 {% block content %}
 <h1 class="page-title mb-16">{% trans "Игры" %}</h1>
 <p class="muted mb-16">{% trans "Играйте с друзьями прямо с телефонов" %}</p>
 
 <div class="grid grid-cards">
-  <div class="game-card grad-1">
+  <a class="game-card grad-1" href="#choose-group" data-game="roulette" aria-label="{% trans 'Кто платит?' %}">
     <div class="g-emoji">🎡</div>
     <div>
       <div class="g-title">{% trans "Кто платит?" %}</div>
       <div class="g-desc">{% trans "Колесо выберет, кто платит в следующий раз" %}</div>
     </div>
-  </div>
-  <div class="game-card grad-2">
+  </a>
+  <a class="game-card grad-2" href="#choose-group" data-game="quiz" aria-label="{% trans 'Викторина' %}">
     <div class="g-emoji">🧠</div>
     <div>
       <div class="g-title">{% trans "Викторина" %}</div>
       <div class="g-desc">{% trans "10 вопросов, 20 секунд на ответ" %}</div>
     </div>
-  </div>
-  <div class="game-card grad-3">
+  </a>
+  <a class="game-card grad-3" href="#choose-group" data-game="price" aria-label="{% trans 'Угадай цену' %}">
     <div class="g-emoji">💰</div>
     <div>
       <div class="g-title">{% trans "Угадай цену" %}</div>
       <div class="g-desc">{% trans "Кто ближе к цене — тот победил" %}</div>
     </div>
-  </div>
-  <div class="game-card grad-4">
+  </a>
+  <a class="game-card grad-4" href="#choose-group" data-game="alias" aria-label="{% trans 'Alias' %}">
     <div class="g-emoji">🗣️</div>
     <div>
-      <div class="g-title">Alias</div>
+      <div class="g-title">{% trans "Alias" %}</div>
       <div class="g-desc">{% trans "Объясни слово за 60 секунд" %}</div>
     </div>
-  </div>
-  <div class="game-card grad-5">
+  </a>
+  <a class="game-card grad-5" href="#choose-group" data-game="truthdare" aria-label="{% trans 'Truth or Dare' %}">
     <div class="g-emoji">🎭</div>
     <div>
-      <div class="g-title">Truth or Dare</div>
+      <div class="g-title">{% trans "Truth or Dare" %}</div>
       <div class="g-desc">{% trans "Правда или действие" %}</div>
     </div>
-  </div>
-  <div class="game-card grad-6">
+  </a>
+  <a class="game-card grad-6" href="#choose-group" data-game="who" aria-label="{% trans 'Кто самый...?' %}">
     <div class="g-emoji">🏆</div>
     <div>
       <div class="g-title">{% trans "Кто самый...?" %}</div>
       <div class="g-desc">{% trans "Голосуйте за друзей" %}</div>
     </div>
-  </div>
+  </a>
 </div>
 
-<h2 class="section-title">{% trans "Выберите группу" %}</h2>
+<h2 class="section-title" id="choose-group">{% trans "Выберите группу" %}</h2>
 <div class="card">
   {% for g in user.group_memberships.all %}
-    <div class="list-row">
+    <div class="list-row game-group-row">
       <span class="avatar" style="background:{{ g.group.color }}">{{ g.group.emoji }}</span>
       <span class="grow">{{ g.group.name }}</span>
-      <a href="{% url 'games:roulette' g.group.id %}" class="btn btn-ghost" title="{% trans 'Кто платит?' %}">🎡</a>
-      <a href="{% url 'games:quiz' g.group.id %}" class="btn btn-ghost" title="{% trans 'Викторина' %}">🧠</a>
-      <a href="{% url 'games:price' g.group.id %}" class="btn btn-ghost" title="{% trans 'Угадай цену' %}">💰</a>
+      <a href="{% url 'games:roulette' g.group.id %}" class="btn btn-ghost game-group-link" data-game="roulette" title="{% trans 'Кто платит?' %}">🎡</a>
+      <a href="{% url 'games:quiz' g.group.id %}" class="btn btn-ghost game-group-link" data-game="quiz" title="{% trans 'Викторина' %}">🧠</a>
+      <a href="{% url 'games:price' g.group.id %}" class="btn btn-ghost game-group-link" data-game="price" title="{% trans 'Угадай цену' %}">💰</a>
+      <a href="{% url 'games:alias' g.group.id %}" class="btn btn-ghost game-group-link" data-game="alias" title="{% trans 'Alias' %}">🗣️</a>
+      <a href="{% url 'games:truthdare' g.group.id %}" class="btn btn-ghost game-group-link" data-game="truthdare" title="{% trans 'Truth or Dare' %}">🎭</a>
+      <a href="{% url 'games:who' g.group.id %}" class="btn btn-ghost game-group-link" data-game="who" title="{% trans 'Кто самый...?'}">🏆</a>
     </div>
   {% empty %}
     <div class="empty">{% trans "Сначала создайте группу" %}</div>
   {% endfor %}
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.querySelectorAll('.game-card').forEach((card) => {
+    card.addEventListener('click', (event) => {
+      event.preventDefault();
+      const game = card.dataset.game;
+      const links = [...document.querySelectorAll(`.game-group-link[data-game="${game}"]`)];
+      if (links.length === 1) {
+        window.location.href = links[0].href;
+        return;
+      }
+      if (links.length > 1) {
+        links.forEach((link) => link.closest('.game-group-row').classList.add('game-group-highlight'));
+        document.getElementById('choose-group').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setTimeout(() => {
+          document.querySelectorAll('.game-group-highlight').forEach((row) => row.classList.remove('game-group-highlight'));
+        }, 1800);
+      } else if (links.length === 0) {
+        document.getElementById('choose-group').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+</script>
 {% endblock %}

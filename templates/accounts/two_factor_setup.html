@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Двухфакторная авторизация" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">{% trans "Двухфакторная авторизация" %}</h1>
+<div class="card text-center">
+  {% if enabled %}
+    <p>{% trans "Двухфакторная авторизация включена." %}</p>
+    <form method="post">{% csrf_token %}<button type="submit" name="disable" class="btn btn-danger btn-block">{% trans "Отключить" %}</button></form>
+  {% else %}
+    <p class="muted">{% trans "Отсканируйте QR-код приложением-аутентификатором." %}</p>
+    <img src="{% url 'accounts:two_factor_qr' %}" alt="2FA QR" width="220" height="220">
+    <form method="post" class="mt-16">{% csrf_token %}
+      <div class="field"><label>{% trans "Код из приложения" %}</label><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" required></div>
+      <button type="submit" class="btn btn-primary btn-block">{% trans "Включить" %}</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

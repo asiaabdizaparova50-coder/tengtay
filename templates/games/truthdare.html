@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block title %}Truth or Dare{% endblock %}
+{% block title %}{% trans "Truth or Dare" %}{% endblock %}
 {% block content %}
-<h1 class="page-title mb-16">🎭 Truth or Dare</h1>
+<h1 class="page-title mb-16">🎭 {% trans "Truth or Dare" %}</h1>
 <p class="muted mb-16">{% trans "Ходит" %}: <strong id="player">{{ player }}</strong>. {% trans "Можно отказаться от задания или пропустить ход — уважайте границы участников." %}</p>
 <div class="card text-center">
   <div id="card-text" class="amount" style="font-size:20px; min-height:60px;">{% if current_card %}{{ current_card }}{% else %}{% trans "Выберите карту" %}{% endif %}</div>

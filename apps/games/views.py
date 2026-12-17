@@ -112,8 +112,8 @@ def _quiz_payload(round_obj, lang):
     return {
         "id": question.pk, "position": round_obj.position, "text": question.text(lang),
         "options": {
-            "a": question.option_a, "b": question.option_b,
-            "c": question.option_c, "d": question.option_d,
+            "a": question.option("a", lang), "b": question.option("b", lang),
+            "c": question.option("c", lang), "d": question.option("d", lang),
         },
     }
 

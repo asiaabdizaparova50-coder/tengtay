@@ -77,11 +77,29 @@ class QuizQuestion(models.Model):
     option_b = models.CharField(max_length=200)
     option_c = models.CharField(max_length=200)
     option_d = models.CharField(max_length=200)
+    option_a_ky = models.CharField(max_length=200, blank=True)
+    option_a_ru = models.CharField(max_length=200, blank=True)
+    option_a_en = models.CharField(max_length=200, blank=True)
+    option_b_ky = models.CharField(max_length=200, blank=True)
+    option_b_ru = models.CharField(max_length=200, blank=True)
+    option_b_en = models.CharField(max_length=200, blank=True)
+    option_c_ky = models.CharField(max_length=200, blank=True)
+    option_c_ru = models.CharField(max_length=200, blank=True)
+    option_c_en = models.CharField(max_length=200, blank=True)
+    option_d_ky = models.CharField(max_length=200, blank=True)
+    option_d_ru = models.CharField(max_length=200, blank=True)
+    option_d_en = models.CharField(max_length=200, blank=True)
     correct = models.CharField(max_length=1, choices=[("a", "A"), ("b", "B"), ("c", "C"), ("d", "D")])
     category = models.CharField(max_length=50, blank=True)
 
     def text(self, lang):
         return getattr(self, f"text_{lang}", None) or self.text_ru
+
+    def option(self, key, lang):
+        localized = getattr(self, f"option_{key}_{lang}", None)
+        if localized:
+            return localized
+        return getattr(self, f"option_{key}")
 
 
 class QuizResult(models.Model):

@@ -1,10 +1,14 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block page_class %}screen-groups{% endblock %}
 {% block title %}{% trans "Группы" %}{% endblock %}
 {% block content %}
-<div class="flex-between mb-16">
-  <h1 class="page-title">{% trans "Группы" %}</h1>
-  <a href="{% url 'expenses:group_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Создать" %}</a>
+<div class="groups-heading mb-16">
+  <div>
+    <h1 class="page-title">{% trans "Мои группы" %}</h1>
+    <p class="muted">{% trans "Все общие расходы — в одном месте" %}</p>
+  </div>
+  <a href="{% url 'expenses:group_create' %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Создать группу" %}</a>
 </div>
 
 <form method="get" class="mb-16">

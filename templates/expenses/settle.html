@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block page_class %}screen-settle{% endblock %}
 {% block title %}{% trans "Расчёты" %}{% endblock %}
 {% block content %}
 <h1 class="page-title mb-16">{% trans "Кто кому должен?" %}</h1>
@@ -41,7 +42,7 @@
 {% endif %}
 
 <!-- Платежи на подтверждение -->
-<div class="card mb-16">
+<div class="card mb-16 payment-list-card">
   <h2 class="section-title">{% trans "Платежи" %}</h2>
   {% for p in payments %}
     <div class="list-row">

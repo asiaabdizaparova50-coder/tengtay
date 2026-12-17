@@ -3,11 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="{% url 'pwa_manifest' %}">
+  <link rel="icon" href="{% static 'icons/icon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'icons/icon.svg' %}">
   <title>{% block title %}Тең-Тай{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
-  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}?v=5" rel="stylesheet">
 </head>
 <body>
   <!-- Toast-контейнер -->
@@ -23,6 +30,7 @@
     <div class="topbar-inner">
       <span class="brand">Тең-Тай</span>
       <nav>
+        <a href="{% url 'expenses:notifications' %}" aria-label="{% trans 'Уведомления' %}"><i class="bi bi-bell"></i>{% if notifications_unread %}<span class="nav-badge">{{ notifications_unread }}</span>{% endif %}</a>
         <a href="{% url 'expenses:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% trans "Главная" %}</a>
         <a href="{% url 'expenses:group_list' %}" class="{% if 'group' in request.resolver_match.url_name %}active{% endif %}">{% trans "Группы" %}</a>
         <a href="{% url 'games:catalog' %}" class="{% if 'game' in request.resolver_match.url_name or 'catalog' in request.resolver_match.url_name %}active{% endif %}">{% trans "Игры" %}</a>
@@ -35,12 +43,28 @@
   {% endif %}
 
   {% if user.is_authenticated %}
+  <header class="mobile-app-header" aria-label="Тең-Тай">
+    <a class="mobile-brand" href="{% url 'expenses:home' %}" aria-label="{% trans 'Главная' %}">
+      <span class="mobile-brand-mark"><i class="bi bi-people"></i></span>
+      <span>
+        <strong>Тең-Тай</strong>
+        <small>{% trans "Эсеп тең, достук бекем!" %}</small>
+      </span>
+    </a>
+    <a class="mobile-header-button" href="{% url 'expenses:notifications' %}" aria-label="{% trans 'Уведомления' %}">
+      <i class="bi bi-bell"></i>
+      {% if notifications_unread %}<span class="mobile-header-badge">{{ notifications_unread }}</span>{% endif %}
+    </a>
+    <a class="mobile-user-link" href="{% url 'accounts:profile' %}" aria-label="{% trans 'Профиль' %}">
+      {% include "partials/avatar.html" with profile=user.profile name=user.first_name|default:user.username size="avatar-sm" only %}
+    </a>
+  </header>
   <div class="mobile-language-switch">
     {% include "partials/lang_switch.html" %}
   </div>
   {% endif %}
 
-  <main class="container">
+  <main class="container {% block page_class %}{% endblock %}">
     {% block content %}{% endblock %}
   </main>
 

@@ -7,7 +7,10 @@ from . import views
 app_name = "accounts"
 
 urlpatterns = [
-    path("login/", auth_views.LoginView.as_view(template_name="accounts/login.html"), name="login"),
+    path("login/", views.CustomLoginView.as_view(), name="login"),
+    path("login/2fa/", views.two_factor_verify_view, name="two_factor_verify"),
+    path("profile/2fa/", views.two_factor_setup_view, name="two_factor_setup"),
+    path("profile/2fa/qr/", views.two_factor_qr_view, name="two_factor_qr"),
     path("register/", views.register_view, name="register"),
     path("logout/", views.logout_view, name="logout"),
     path("password_change/", auth_views.PasswordChangeView.as_view(

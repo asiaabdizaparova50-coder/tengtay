@@ -1,4 +1,5 @@
 """Представления приложения expenses: главная, группы, расходы, баланс, платежи, люди."""
+import csv
 import json
 from datetime import timedelta
 from decimal import Decimal
@@ -10,15 +11,19 @@ from django.contrib.auth.models import User
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
-from django.http import JsonResponse, HttpResponseForbidden
+from io import BytesIO
+
+import qrcode
+from django.http import JsonResponse, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone, translation
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
-from .forms import GroupForm, ExpenseForm, PaymentForm
+from .forms import GroupForm, ExpenseForm, PaymentForm, RecurringExpenseForm
 from .models import (
-    Group, GroupMember, Expense, Split, Payment, ActivityLog, CATEGORY_EMOJI,
+    Group, GroupMember, Expense, Split, Payment, ActivityLog, ExpenseComment, Notification, RecurringExpense, CATEGORY_EMOJI, CATEGORY_CHOICES,
 )
 from .utils import (
     split_equal, split_exact, split_shares, split_percent,
@@ -33,12 +38,38 @@ def log_activity(group, user, action, details=None):
     ActivityLog.objects.create(group=group, user=user, action=action, details=details or {})
 
 
+def notify_group(group, actor, title, message):
+    """Создать уведомления всем участникам группы, кроме автора действия."""
+    url = reverse("expenses:group_detail", args=[group.pk])
+    recipients = group.members.exclude(user=actor).values_list("user", flat=True)
+    Notification.objects.bulk_create([
+        Notification(user_id=user_id, title=title, message=message, url=url)
+        for user_id in recipients
+    ])
+
+
 def get_member_group_or_403(request, group_id):
     """Возвращает группу, если пользователь — участник, иначе 403."""
     group = get_object_or_404(Group, pk=group_id)
     if not group.members.filter(user=request.user).exists():
         return None, HttpResponseForbidden(_("Нет доступа к этой группе"))
     return group, None
+
+
+def _invite_url(request, code):
+    """Собирает ссылку-приглашение с доступным для телефона адресом сервера."""
+    if getattr(settings, "INVITE_BASE_URL", ""):
+        base_url = settings.INVITE_BASE_URL.rstrip("/")
+    else:
+        host = request.get_host().split(":")[0]
+        if host in ("127.0.0.1", "localhost"):
+            host = next(
+                (item for item in settings.ALLOWED_HOSTS if item not in ("127.0.0.1", "localhost", "*")),
+                host,
+            )
+        port = request.get_port()
+        base_url = f"{request.scheme}://{host}:{port}" if port not in (80, 443) else f"{request.scheme}://{host}"
+    return f"{base_url}{reverse('expenses:join_group', args=[code])}"
 
 
 def build_splits(expense, participants, split_type, data):
@@ -134,7 +165,16 @@ def group_detail(request, group_id):
     tab = request.GET.get("tab", "overview")
     balances = calculate_balances(group)
     my_balance = balances.get(request.user, Decimal("0"))
-    expenses = group.expenses.select_related("paid_by").prefetch_related("splits__user")
+    expenses = group.expenses.select_related("paid_by").prefetch_related("splits__user", "comments__user")
+    category_filter = request.GET.get("category")
+    payer_filter = request.GET.get("paid_by")
+    date_filter = request.GET.get("date")
+    if category_filter:
+        expenses = expenses.filter(category=category_filter)
+    if payer_filter:
+        expenses = expenses.filter(paid_by_id=payer_filter)
+    if date_filter:
+        expenses = expenses.filter(created_at__date=date_filter)
     paginator = Paginator(expenses, 20)
     page = paginator.get_page(request.GET.get("page", 1))
     activities = group.activities.select_related("user")[:50]
@@ -174,6 +214,8 @@ def group_detail(request, group_id):
         "chart_total": chart_total,
         "is_owner": group.owner_id == request.user.id,
         "category_emoji": CATEGORY_EMOJI,
+        "category_choices": CATEGORY_CHOICES,
+        "invite_url": _invite_url(request, group.invite_code),
     })
 
 
@@ -192,6 +234,19 @@ def invite_reset(request, group_id):
     log_activity(group, request.user, "invite_reset")
     messages.success(request, _("Ссылка-приглашение обновлена"))
     return redirect("expenses:group_detail", group_id=group.pk)
+
+
+@login_required
+def invite_qr(request, group_id):
+    """QR-код текущей ссылки-приглашения для группы."""
+    group, err = get_member_group_or_403(request, group_id)
+    if err:
+        return err
+    invite_url = _invite_url(request, group.invite_code)
+    image = qrcode.make(invite_url)
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return HttpResponse(buffer.getvalue(), content_type="image/png")
 
 
 @login_required
@@ -267,7 +322,30 @@ def join_group(request, code):
     return redirect("expenses:group_detail", group_id=group.pk)
 
 
-# --- Расходы ---
+# --- Расходы и повторяющиеся расходы ---
+
+@login_required
+def recurring_list(request, group_id):
+    group, err = get_member_group_or_403(request, group_id)
+    if err:
+        return err
+    if request.method == "POST":
+        form = RecurringExpenseForm(request.POST, group=group, user=request.user)
+        if form.is_valid():
+            recurring = form.save(commit=False)
+            recurring.group = group
+            recurring.save()
+            log_activity(group, request.user, "recurring_expense_added", {"title": recurring.title})
+            messages.success(request, _("Повторяющийся расход создан"))
+            return redirect("expenses:recurring_list", group_id=group.pk)
+    else:
+        form = RecurringExpenseForm(group=group, user=request.user)
+    return render(request, "expenses/recurring_list.html", {
+        "group": group,
+        "form": form,
+        "items": group.recurring.select_related("paid_by").all(),
+    })
+
 
 @login_required
 def expense_add(request, group_id):
@@ -279,7 +357,7 @@ def expense_add(request, group_id):
         messages.error(request, _("В архивной группе нельзя добавлять расходы"))
         return redirect("expenses:group_detail", group_id=group.pk)
     if request.method == "POST":
-        form = ExpenseForm(request.POST, user=request.user, group=group)
+        form = ExpenseForm(request.POST, request.FILES, user=request.user, group=group)
         if form.is_valid():
             # Защита от двойной отправки: дубликат за 10 секунд
             recent = Expense.objects.filter(
@@ -296,11 +374,16 @@ def expense_add(request, group_id):
                         group=group, title=form.cleaned_data["title"],
                         amount=form.cleaned_data["amount"], paid_by=form.cleaned_data["paid_by"],
                         category=form.cleaned_data["category"], split_type=form.cleaned_data["split_type"],
+                        receipt=form.cleaned_data.get("receipt"),
                     )
                     build_splits(expense, form.cleaned_data["participants"],
                                  form.cleaned_data["split_type"], request.POST)
                 log_activity(group, request.user, "expense_added",
                              {"title": expense.title, "amount": str(expense.amount)})
+                notify_group(group, request.user, _("Новый расход"),
+                             _("Добавлен расход %(title)s на %(amount)s") % {
+                                 "title": expense.title, "amount": f"{expense.amount} {group.currency}"
+                             })
                 messages.success(request, _("Расход добавлен"))
                 return redirect("expenses:group_detail", group_id=group.pk)
             except ValueError as e:
@@ -320,7 +403,7 @@ def expense_edit(request, expense_id):
     if expense.paid_by_id != request.user.id and group.owner_id != request.user.id:
         return HttpResponseForbidden(_("Редактировать может автор или владелец"))
     if request.method == "POST":
-        form = ExpenseForm(request.POST, user=request.user, group=group)
+        form = ExpenseForm(request.POST, request.FILES, user=request.user, group=group)
         if form.is_valid():
             try:
                 with transaction.atomic():
@@ -329,6 +412,8 @@ def expense_edit(request, expense_id):
                     expense.paid_by = form.cleaned_data["paid_by"]
                     expense.category = form.cleaned_data["category"]
                     expense.split_type = form.cleaned_data["split_type"]
+                    if form.cleaned_data.get("receipt"):
+                        expense.receipt = form.cleaned_data["receipt"]
                     expense.save()
                     expense.splits.all().delete()
                     build_splits(expense, form.cleaned_data["participants"],
@@ -363,6 +448,43 @@ def expense_delete(request, expense_id):
     log_activity(group, request.user, "expense_deleted", {"title": title})
     messages.success(request, _("Расход удалён"))
     return redirect("expenses:group_detail", group_id=group.pk)
+
+
+@login_required
+def expense_export(request, group_id):
+    """Экспорт расходов группы в CSV для Excel."""
+    group, err = get_member_group_or_403(request, group_id)
+    if err:
+        return err
+    response = HttpResponse(content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="{group.name}_expenses.csv"'
+    response.write("\ufeff")
+    writer = csv.writer(response)
+    writer.writerow([_("Дата"), _("Название"), _("Сумма"), _("Валюта"), _("Категория"), _("Оплатил")])
+    for expense in group.expenses.select_related("paid_by").all():
+        writer.writerow([
+            expense.created_at.strftime("%Y-%m-%d %H:%M"), expense.title,
+            expense.amount, group.currency, expense.get_category_display(),
+            expense.paid_by.first_name or expense.paid_by.username,
+        ])
+    return response
+
+
+@login_required
+@require_POST
+def expense_comment(request, expense_id):
+    """Добавление комментария участнику к расходу."""
+    expense = get_object_or_404(Expense, pk=expense_id)
+    if not expense.group.members.filter(user=request.user).exists():
+        return HttpResponseForbidden(_("Нет доступа"))
+    text = request.POST.get("text", "").strip()
+    if text:
+        ExpenseComment.objects.create(expense=expense, user=request.user, text=text[:2000])
+        log_activity(expense.group, request.user, "expense_commented", {"expense": expense.title})
+        messages.success(request, _("Комментарий добавлен"))
+        notify_group(expense.group, request.user, _("Новый комментарий"),
+                     _("Добавлен комментарий к расходу %(title)s") % {"title": expense.title})
+    return redirect("expenses:group_detail", group_id=expense.group_id)
 
 
 # --- Баланс и расчёты ---
@@ -409,6 +531,7 @@ def payment_add(request, group_id):
         return redirect("expenses:settle", group_id=group.pk)
     Payment.objects.create(group=group, from_user=request.user, to_user=to_user, amount=amount, status="pending")
     log_activity(group, request.user, "payment_created", {"amount": str(amount), "to": to_user.username})
+    Notification.objects.create(user=to_user, title=_("Новый платёж"), message=_("Ожидает подтверждения: %(amount)s %(currency)s") % {"amount": amount, "currency": group.currency}, url=reverse("expenses:settle", args=[group.pk]))
     messages.success(request, _("Платёж отправлен на подтверждение"))
     return redirect("expenses:settle", group_id=group.pk)
 
@@ -424,6 +547,7 @@ def payment_confirm(request, payment_id):
     payment.confirmed_at = timezone.now()
     payment.save(update_fields=["status", "confirmed_at"])
     log_activity(payment.group, request.user, "payment_confirmed", {"amount": str(payment.amount)})
+    Notification.objects.create(user=payment.from_user, title=_("Платёж подтверждён"), message=_("Получено %(amount)s %(currency)s") % {"amount": payment.amount, "currency": payment.group.currency}, url=reverse("expenses:settle", args=[payment.group_id]))
     messages.success(request, _("Платёж подтверждён"))
     return redirect("expenses:settle", group_id=payment.group_id)
 
@@ -438,11 +562,27 @@ def payment_reject(request, payment_id):
     payment.status = "rejected"
     payment.save(update_fields=["status"])
     log_activity(payment.group, request.user, "payment_rejected", {"amount": str(payment.amount)})
+    Notification.objects.create(user=payment.from_user, title=_("Платёж отклонён"), message=_("Платёж на %(amount)s %(currency)s отклонён") % {"amount": payment.amount, "currency": payment.group.currency}, url=reverse("expenses:settle", args=[payment.group_id]))
     messages.info(request, _("Платёж отклонён"))
     return redirect("expenses:settle", group_id=payment.group_id)
 
 
-# --- Люди ---
+# --- Уведомления и люди ---
+
+@login_required
+def notifications(request):
+    items = Notification.objects.filter(user=request.user)
+    return render(request, "expenses/notifications.html", {"items": items[:100]})
+
+
+@login_required
+@require_POST
+def notification_read(request, notification_id):
+    notification = get_object_or_404(Notification, pk=notification_id, user=request.user)
+    notification.is_read = True
+    notification.save(update_fields=["is_read"])
+    return redirect(notification.url or "expenses:notifications")
+
 
 @login_required
 def people(request):
@@ -473,7 +613,11 @@ def set_language(request, lang):
         profile = request.user.profile
         profile.language = lang
         profile.save(update_fields=["language"])
+        request.session[settings.LANGUAGE_COOKIE_NAME] = lang
         translation.activate(lang)
+        response = redirect(request.META.get("HTTP_REFERER", "expenses:home"))
+        response.set_cookie(settings.LANGUAGE_COOKIE_NAME, lang)
+        return response
     return redirect(request.META.get("HTTP_REFERER", "expenses:home"))
 
 

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Уведомления" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">{% trans "Уведомления" %}</h1>
+<div class="card">
+  {% for item in items %}
+    <form method="post" action="{% url 'expenses:notification_read' item.id %}" class="list-row">
+      {% csrf_token %}
+      <i class="bi {% if item.is_read %}bi-bell{% else %}bi-bell-fill{% endif %}"></i>
+      <div class="grow">
+        <strong>{{ item.title }}</strong>
+        {% if item.message %}<div class="caption">{{ item.message }}</div>{% endif %}
+        <div class="caption">{{ item.created_at|date:"d.m.Y H:i" }}</div>
+      </div>
+      {% if not item.is_read %}<button type="submit" class="btn btn-secondary">{% trans "Открыть" %}</button>{% endif %}
+    </form>
+  {% empty %}
+    <div class="empty"><div class="icon">🔔</div>{% trans "Уведомлений пока нет" %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

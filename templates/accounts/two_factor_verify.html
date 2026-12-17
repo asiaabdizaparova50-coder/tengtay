@@ -1,0 +1,5 @@
+{% load i18n static %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% trans "Подтверждение входа" %}</title><link href="{% static 'css/style.css' %}" rel="stylesheet"></head><body>
+<div class="container" style="max-width:420px;padding-top:48px;"><div class="card"><h1 class="page-title text-center">{% trans "Подтверждение входа" %}</h1><p class="muted text-center">{% trans "Введите код из приложения-аутентификатора." %}</p>
+<form method="post">{% csrf_token %}<div class="field"><input type="text" name="code" inputmode="numeric" autocomplete="one-time-code" autofocus required></div><button type="submit" class="btn btn-primary btn-block">{% trans "Подтвердить" %}</button></form></div></div>
+</body></html>

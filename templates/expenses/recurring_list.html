@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Повторяющиеся расходы" %}{% endblock %}
+{% block content %}
+<h1 class="page-title mb-16">{% trans "Повторяющиеся расходы" %}</h1>
+<div class="card mb-16">
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary btn-block">{% trans "Создать" %}</button>
+  </form>
+</div>
+<div class="card">
+  {% for item in items %}
+    <div class="list-row">
+      <div class="grow"><strong>{{ item.title }}</strong><div class="caption">{{ item.amount }} {{ group.currency }} · {{ item.get_interval_display }} · {{ item.next_run|date:"d.m.Y" }}</div></div>
+      {% if item.active %}<span class="amount amount-credit">{% trans "Активно" %}</span>{% else %}<span class="caption">{% trans "Выключено" %}</span>{% endif %}
+    </div>
+  {% empty %}
+    <div class="empty">{% trans "Повторяющихся расходов пока нет" %}</div>
+  {% endfor %}
+</div>
+{% endblock %}

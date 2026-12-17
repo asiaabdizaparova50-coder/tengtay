@@ -25,6 +25,13 @@ class GamesTests(TestCase):
             GroupMember.objects.create(group=self.group, user=user)
         self.client.force_login(self.u1)
 
+    def test_catalog_exposes_all_games_and_group_links(self):
+        response = self.client.get(reverse("games:catalog"))
+        self.assertEqual(response.status_code, 200)
+        for game in ("roulette", "quiz", "price", "alias", "truthdare", "who"):
+            self.assertContains(response, f'data-game="{game}"')
+            self.assertContains(response, reverse(f"games:{game}", args=[self.group.pk]))
+
     def test_roulette_spin_is_participant_based_and_restart_clears_history(self):
         url = reverse("games:roulette", args=[self.group.pk])
         self.assertEqual(self.client.get(url).status_code, 200)

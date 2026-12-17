@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block page_class %}screen-group-detail{% endblock %}
 {% block title %}{{ group.name }}{% endblock %}
 {% block content %}
 
@@ -12,9 +13,10 @@
   </div>
 </div>
 
-<div class="flex gap-8 mb-16 wrap">
+<div class="flex gap-8 mb-16 wrap group-actions">
   <button class="btn btn-secondary" onclick="openSheet('invite-sheet')"><i class="bi bi-person-plus"></i> {% trans "Пригласить" %}</button>
   <a href="{% url 'expenses:settle' group.id %}" class="btn btn-primary"><i class="bi bi-cash-coin"></i> {% trans "Рассчитаться" %}</a>
+  <a href="{% url 'expenses:recurring_list' group.id %}" class="btn btn-secondary"><i class="bi bi-arrow-repeat"></i> {% trans "Повторяющиеся" %}</a>
   {% if is_owner %}
     <form method="post" action="{% url 'expenses:group_archive' group.id %}">{% csrf_token %}
       <button type="submit" class="btn btn-ghost"><i class="bi bi-archive"></i> {% if group.is_archived %}{% trans "Разархивировать" %}{% else %}{% trans "В архив" %}{% endif %}</button>
@@ -96,7 +98,23 @@
   </div>
 
 {% elif tab == 'expenses' %}
-  <a href="{% url 'expenses:expense_add' group.id %}" class="btn btn-primary btn-block mb-16"><i class="bi bi-plus-lg"></i> {% trans "Добавить расход" %}</a>
+  <div class="flex gap-8 mb-16 wrap">
+    <a href="{% url 'expenses:expense_add' group.id %}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> {% trans "Добавить расход" %}</a>
+    <a href="{% url 'expenses:expense_export' group.id %}" class="btn btn-secondary"><i class="bi bi-download"></i> {% trans "Экспорт CSV" %}</a>
+  </div>
+  <form method="get" class="card mb-16 flex gap-8 wrap">
+    <input type="hidden" name="tab" value="expenses">
+    <select name="category" aria-label="{% trans 'Категория' %}">
+      <option value="">{% trans "Все категории" %}</option>
+      {% for key, name in category_choices %}<option value="{{ key }}" {% if request.GET.category == key %}selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <select name="paid_by" aria-label="{% trans 'Оплатил' %}">
+      <option value="">{% trans "Все участники" %}</option>
+      {% for member in members %}<option value="{{ member.user_id }}" {% if request.GET.paid_by == member.user_id|stringformat:'s' %}selected{% endif %}>{{ member.user.first_name|default:member.user.username }}</option>{% endfor %}
+    </select>
+    <input type="date" name="date" value="{{ request.GET.date }}" aria-label="{% trans 'Дата' %}">
+    <button type="submit" class="btn btn-secondary">{% trans "Фильтр" %}</button>
+  </form>
   <div class="card">
     {% for e in page %}
       <div class="list-row">
@@ -106,9 +124,19 @@
           <div class="caption">{{ e.category_emoji }} {{ e.get_category_display }} · {{ e.paid_by.first_name|default:e.paid_by.username }}</div>
         </div>
         <span class="amount tabular">{{ e.amount }} {{ group.currency }}</span>
+        {% if e.receipt %}<a href="{{ e.receipt.url }}" target="_blank" class="btn btn-ghost" aria-label="{% trans 'Открыть чек' %}"><i class="bi bi-receipt"></i></a>{% endif %}
         {% if e.paid_by_id == user.id or is_owner %}
           <a href="{% url 'expenses:expense_edit' e.id %}" class="btn btn-ghost" aria-label="{% trans 'Изменить' %}"><i class="bi bi-pencil"></i></a>
         {% endif %}
+      </div>
+      <div class="expense-comments">
+        {% for comment in e.comments.all|slice:":3" %}
+          <div class="caption"><strong>{{ comment.user.first_name|default:comment.user.username }}:</strong> {{ comment.text }}</div>
+        {% endfor %}
+        <form method="post" action="{% url 'expenses:expense_comment' e.id %}" class="flex gap-8 mt-8">{% csrf_token %}
+          <input type="text" name="text" maxlength="2000" placeholder="{% trans 'Комментарий...' %}" required>
+          <button type="submit" class="btn btn-secondary"><i class="bi bi-send"></i></button>
+        </form>
       </div>
     {% empty %}
       <div class="empty"><div class="icon">🧾</div>{% trans "Азырынча чыгым жок" %}</div>
@@ -163,15 +191,18 @@
     <h2 class="section-title">{% trans "Пригласить в группу" %}</h2>
     <p class="muted">{% trans "Отправьте ссылку другу" %}</p>
     <div class="field">
-      <input type="text" readonly value="{{ request.scheme }}://{{ request.get_host }}{% url 'expenses:join_group' group.invite_code %}" id="invite-link">
+      <input type="text" readonly value="{{ invite_url }}" id="invite-link">
     </div>
     <button class="btn btn-secondary btn-block mb-8" onclick="copyText(document.getElementById('invite-link').value)"><i class="bi bi-clipboard"></i> {% trans "Копировать ссылку" %}</button>
+    <div class="invite-qr mb-8">
+      <img src="{% url 'expenses:invite_qr' group.id %}" alt="{% trans 'QR-код приглашения' %}" width="220" height="220">
+    </div>
     <a class="btn btn-primary btn-block mb-8" target="_blank"
-       href="https://wa.me/?text={{ group.name|urlencode }}%20—%20{% trans 'присоединяйтесь' %}%20{{ request.scheme }}://{{ request.get_host }}{% url 'expenses:join_group' group.invite_code %}">
+       href="https://wa.me/?text={{ group.name|urlencode }}%20—%20{% trans 'присоединяйтесь' %}%20{{ invite_url|urlencode }}">
       <i class="bi bi-whatsapp"></i> WhatsApp
     </a>
     <a class="btn btn-secondary btn-block mb-8" target="_blank"
-       href="https://t.me/share/url?url={{ request.scheme }}://{{ request.get_host }}{% url 'expenses:join_group' group.invite_code %}&text={{ group.name|urlencode }}">
+       href="https://t.me/share/url?url={{ invite_url|urlencode }}&text={{ group.name|urlencode }}">
       <i class="bi bi-telegram"></i> Telegram
     </a>
     {% if is_owner %}
