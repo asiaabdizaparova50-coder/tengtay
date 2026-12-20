@@ -44,6 +44,7 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = "tengtay.urls"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 TEMPLATES = [
     {
