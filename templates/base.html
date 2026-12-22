@@ -28,7 +28,7 @@
   <!-- Верхняя навигация (десктоп) -->
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="brand">Тең-Тай</span>
+            <a class="brand" href="{% url 'expenses:home' %}">Тең-Тай</a>
       <nav>
         <a href="{% url 'expenses:notifications' %}" aria-label="{% trans 'Уведомления' %}"><i class="bi bi-bell"></i>{% if notifications_unread %}<span class="nav-badge">{{ notifications_unread }}</span>{% endif %}</a>
         <a href="{% url 'expenses:home' %}" class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}">{% trans "Главная" %}</a>
@@ -65,6 +65,17 @@
   {% endif %}
 
   <main class="container {% block page_class %}{% endblock %}">
+        {% if user.is_authenticated and request.resolver_match.url_name != 'home' %}
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button type="button" class="btn btn-ghost"
+          onclick="if (document.referrer.startsWith(location.origin + '/')) { history.back(); } else { location.href = '{% url 'expenses:home' %}'; }">
+          <i class="bi bi-arrow-left"></i> {% trans "Назад" %}
+        </button>
+        <a class="btn btn-ghost" href="{% url 'expenses:home' %}">
+          <i class="bi bi-house-door"></i> {% trans "Главная" %}
+        </a>
+      </div>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 

@@ -183,3 +183,25 @@ class GroupChartTests(TestCase):
 
         self.assertRedirects(response, reverse("expenses:group_detail", args=[group.pk]))
         self.assertTrue(group.members.filter(user=member).exists())
+
+
+class RecurringExpenseViewTests(TestCase):
+    def test_recurring_page_returns_to_group_and_uses_kyrgyz_labels(self):
+        user = User.objects.create_user(username="recurring-user")
+        user.profile.language = "ky"
+        user.profile.save(update_fields=["language"])
+        group = Group.objects.create(name="Recurring group", owner=user)
+        GroupMember.objects.create(group=group, user=user)
+        self.client.force_login(user)
+
+        group_response = self.client.get(reverse("expenses:group_detail", args=[group.pk]))
+        self.assertContains(group_response, "Кайталануучу")
+        self.assertNotContains(group_response, "Повторяющиеся")
+
+        response = self.client.get(reverse("expenses:recurring_list", args=[group.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, reverse("expenses:group_detail", args=[group.pk]))
+        self.assertContains(response, "Топко кайтуу")
+        self.assertContains(response, "Кайталануучу чыгымдар")
+        self.assertNotContains(response, "Повторяющиеся расходы")

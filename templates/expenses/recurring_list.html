@@ -2,6 +2,7 @@
 {% load i18n %}
 {% block title %}{% trans "Повторяющиеся расходы" %}{% endblock %}
 {% block content %}
+<a href="{% url 'expenses:group_detail' group.id %}" class="btn btn-ghost mb-16"><i class="bi bi-arrow-left"></i> {% trans "Назад в группу" %} · {{ group.name }}</a>
 <h1 class="page-title mb-16">{% trans "Повторяющиеся расходы" %}</h1>
 <div class="card mb-16">
   <form method="post">
