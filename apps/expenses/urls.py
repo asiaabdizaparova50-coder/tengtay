@@ -25,6 +25,7 @@ urlpatterns = [
     path("expense/<int:expense_id>/comment/", views.expense_comment, name="expense_comment"),
     path("payment/<int:payment_id>/confirm/", views.payment_confirm, name="payment_confirm"),
     path("payment/<int:payment_id>/reject/", views.payment_reject, name="payment_reject"),
+    path("payment/<int:payment_id>/cancel/", views.payment_cancel, name="payment_cancel"),
     path("join/<uuid:code>/", views.join_group, name="join_group"),
     path("people/", views.people, name="people"),
     path("notifications/", views.notifications, name="notifications"),

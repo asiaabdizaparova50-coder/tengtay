@@ -501,46 +501,43 @@ def settle_view(request, group_id):
     return render(request, "expenses/settle.html", {
         "group": group,
         "balances": balances,
+        "my_balance": balances.get(request.user, Decimal("0")),
         "transfers": transfers,
         "payments": payments,
     })
 
-
 @login_required
 @require_POST
 def payment_add(request, group_id):
-    """Должник нажимает «Я оплатил» — создаётся pending-платёж."""
     group, err = get_member_group_or_403(request, group_id)
     if err:
         return err
-    to_user_id = request.POST.get("to_user")
-    amount = request.POST.get("amount", "").replace(",", ".")
-    to_user = get_object_or_404(User, pk=to_user_id)
+    back = redirect("expenses:settle", group_id=group.pk)
+    to_user = get_object_or_404(User, pk=request.POST.get("to_user"), group_memberships__group=group)
     try:
-        amount = Decimal(amount)
+        amount = Decimal(request.POST.get("amount", "").replace(",", "."))
     except Exception:
+        amount = None
+    if amount is None or not amount.is_finite() or amount <= 0:
         messages.error(request, _("Некорректная сумма"))
-        return redirect("expenses:settle", group_id=group.pk)
-    # Платёж не может превышать текущий долг
-    bal = calculate_balances(group).get(request.user, Decimal("0"))
-    if bal >= 0:
-        messages.error(request, _("У вас нет долга в этой группе"))
-        return redirect("expenses:settle", group_id=group.pk)
-    if amount > -bal:
+        return back
+    balances = calculate_balances(group)
+    pending = sum((p.amount for p in group.payments.filter(from_user=request.user, status="pending")), Decimal("0"))
+    debt = -balances.get(request.user, Decimal("0")) - pending
+    if balances.get(to_user, Decimal("0")) <= 0 or amount > debt:
         messages.error(request, _("Платёж не может превышать текущий долг"))
-        return redirect("expenses:settle", group_id=group.pk)
-    Payment.objects.create(group=group, from_user=request.user, to_user=to_user, amount=amount, status="pending")
+        return back
+    Payment.objects.create(group=group, from_user=request.user, to_user=to_user, amount=amount)
     log_activity(group, request.user, "payment_created", {"amount": str(amount), "to": to_user.username})
     Notification.objects.create(user=to_user, title=_("Новый платёж"), message=_("Ожидает подтверждения: %(amount)s %(currency)s") % {"amount": amount, "currency": group.currency}, url=reverse("expenses:settle", args=[group.pk]))
     messages.success(request, _("Платёж отправлен на подтверждение"))
-    return redirect("expenses:settle", group_id=group.pk)
+    return back
 
 
 @login_required
 @require_POST
 def payment_confirm(request, payment_id):
-    """Подтвердить платёж может только получатель."""
-    payment = get_object_or_404(Payment, pk=payment_id)
+    payment = get_object_or_404(Payment, pk=payment_id, status="pending")
     if payment.to_user_id != request.user.id:
         return HttpResponseForbidden(_("Подтвердить может только получатель"))
     payment.status = "confirmed"
@@ -555,8 +552,7 @@ def payment_confirm(request, payment_id):
 @login_required
 @require_POST
 def payment_reject(request, payment_id):
-    """Отклонить платёж может только получатель."""
-    payment = get_object_or_404(Payment, pk=payment_id)
+    payment = get_object_or_404(Payment, pk=payment_id, status="pending")
     if payment.to_user_id != request.user.id:
         return HttpResponseForbidden(_("Отклонить может только получатель"))
     payment.status = "rejected"
@@ -566,6 +562,15 @@ def payment_reject(request, payment_id):
     messages.info(request, _("Платёж отклонён"))
     return redirect("expenses:settle", group_id=payment.group_id)
 
+
+@login_required
+@require_POST
+def payment_cancel(request, payment_id):
+    payment = get_object_or_404(Payment, pk=payment_id, from_user=request.user, status="pending")
+    group_id = payment.group_id
+    payment.delete()
+    messages.info(request, _("Платёж отменён"))
+    return redirect("expenses:settle", group_id=group_id)
 
 # --- Уведомления и люди ---
 

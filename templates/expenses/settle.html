@@ -55,6 +55,9 @@
         <form method="post" action="{% url 'expenses:payment_confirm' p.id %}">{% csrf_token %}<button class="btn btn-primary" style="min-height:36px; padding:0 12px;">{% trans "Получено" %}</button></form>
         <form method="post" action="{% url 'expenses:payment_reject' p.id %}">{% csrf_token %}<button class="btn btn-danger" style="min-height:36px; padding:0 12px;">{% trans "Отклонить" %}</button></form>
       {% endif %}
+            {% if p.from_user_id == user.id and p.status == 'pending' %}
+        <form method="post" action="{% url 'expenses:payment_cancel' p.id %}">{% csrf_token %}<button class="btn btn-ghost" style="min-height:36px; padding:0 12px;">{% trans "Отменить" %}</button></form>
+      {% endif %}
     </div>
   {% empty %}
     <div class="empty">{% trans "Платежей пока нет" %}</div>

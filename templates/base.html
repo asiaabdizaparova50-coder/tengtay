@@ -15,6 +15,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="{% static 'css/style.css' %}?v=5" rel="stylesheet">
+     <style>
+    @media (max-width: 1199px) {
+      body main.container {
+        width: calc(100% - 32px) !important;
+        max-width: 660px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+      }
+    }
+  </style>
 </head>
 <body>
   <!-- Toast-контейнер -->
@@ -64,16 +76,13 @@
   </div>
   {% endif %}
 
-  <main class="container {% block page_class %}{% endblock %}">
-        {% if user.is_authenticated and request.resolver_match.url_name != 'home' %}
-      <div style="display:flex; gap:8px; margin-bottom:12px;">
-        <button type="button" class="btn btn-ghost"
+      {% if user.is_authenticated and request.resolver_match.url_name != 'home' %}
+      <div style="margin-bottom:16px;">
+        <button type="button"
+          style="display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; border-radius:14px; border:1px solid #e0e0fb; background:#fff; color:#4f46e5; font:600 15px Inter, sans-serif; cursor:pointer; box-shadow:0 4px 12px rgba(79,70,229,.10);"
           onclick="if (document.referrer.startsWith(location.origin + '/')) { history.back(); } else { location.href = '{% url 'expenses:home' %}'; }">
           <i class="bi bi-arrow-left"></i> {% trans "Назад" %}
         </button>
-        <a class="btn btn-ghost" href="{% url 'expenses:home' %}">
-          <i class="bi bi-house-door"></i> {% trans "Главная" %}
-        </a>
       </div>
     {% endif %}
     {% block content %}{% endblock %}
