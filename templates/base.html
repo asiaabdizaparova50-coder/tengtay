@@ -15,16 +15,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap&subset=cyrillic,cyrillic-ext" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
   <link href="{% static 'css/style.css' %}?v=5" rel="stylesheet">
-     <style>
-    @media (max-width: 1199px) {
-      body main.container {
-        width: calc(100% - 32px) !important;
-        max-width: 660px !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
-      }
+      <style>
+    body main.container {
+      box-sizing: border-box !important;
+      width: 100% !important;
+      max-width: 960px !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      padding-left: clamp(16px, 4vw, 40px) !important;
+      padding-right: clamp(16px, 4vw, 40px) !important;
     }
   </style>
 </head>
@@ -75,7 +74,8 @@
     {% include "partials/lang_switch.html" %}
   </div>
   {% endif %}
-
+  
+  <main class="container {% block page_class %}{% endblock %}">
       {% if user.is_authenticated and request.resolver_match.url_name != 'home' %}
       <div style="margin-bottom:16px;">
         <button type="button"
